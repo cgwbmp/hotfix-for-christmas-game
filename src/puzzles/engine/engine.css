@@ -1,0 +1,66 @@
+.engine-board {
+  align-items: flex-start;
+}
+
+.engine-grid {
+  display: grid;
+  gap: 4px;
+}
+
+.edge-icon {
+  width: calc(var(--tile) * 0.8);
+  height: var(--tile);
+  display: block;
+}
+
+.wire-flow {
+  animation: wire-flow 0.9s linear infinite;
+}
+
+@keyframes wire-flow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.engine-spin {
+  animation: engine-spin 1.2s steps(8) infinite;
+}
+
+@keyframes engine-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.engine-loop-tile {
+  width: 96px;
+  height: 96px;
+  border: 2px solid #c9b994;
+  border-radius: 12px;
+  background: #fffaf0;
+  animation: loop-turn 4s steps(1) infinite;
+}
+
+/* Stepped quarter turns: the piece snaps like a toy. */
+@keyframes loop-turn {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(90deg);
+  }
+  50% {
+    transform: rotate(180deg);
+  }
+  75% {
+    transform: rotate(270deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire-flow,
+  .engine-spin {
+    animation: none;
+  }
+}

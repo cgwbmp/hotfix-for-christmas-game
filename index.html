@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f4ee" />
+    <title>Hotfix for Christmas</title>
+    <style>
+      /* Inline boot loader (T-032): not a menu; removed when the forest is ready. */
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #f7f4ee;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color: #1d1d1f;
+      }
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: #f7f4ee;
+        transition: opacity 0.4s;
+      }
+      #boot.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #boot h1 {
+        margin: 0;
+        color: #c8322b;
+        font-size: clamp(26px, 5vw, 44px);
+        text-align: center;
+        padding: 0 16px;
+      }
+      #boot .bar {
+        width: min(280px, 60vw);
+        height: 12px;
+        border: 3px solid #1d1d1f;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fffaf0;
+      }
+      #boot .bar i {
+        display: block;
+        width: 40%;
+        height: 100%;
+        background: #d4a634;
+        animation: boot-slide 1.4s ease-in-out infinite;
+      }
+      @keyframes boot-slide {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(250%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot .bar i { animation: none; width: 100%; opacity: 0.6; }
+      }
+      .static-page {
+        max-width: 520px;
+        margin: 15vh auto 0;
+        padding: 0 20px;
+        text-align: center;
+        font-size: 18px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot" role="status" aria-live="polite">
+      <h1 id="boot-title">Hotfix for Christmas</h1>
+      <div class="bar" aria-hidden="true"><i></i></div>
+      <span id="boot-text">Loading…</span>
+    </div>
+    <script>
+      // The loader speaks the player's language before any module loads (T-032).
+      (function () {
+        try {
+          var stored = JSON.parse(localStorage.getItem('hotfix-xmas/save') || 'null');
+          var lang = stored && stored.data && stored.data.settings && stored.data.settings.language;
+        } catch (e) {}
+        if (lang !== 'ru' && lang !== 'en') {
+          var first = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+          lang = first === 'ru' || first.indexOf('ru-') === 0 ? 'ru' : 'en';
+        }
+        if (lang === 'ru') {
+          document.documentElement.lang = 'ru';
+          document.title = 'Хотфикс для Рождества';
+          document.getElementById('boot-title').textContent = 'Хотфикс для Рождества';
+          document.getElementById('boot-text').textContent = 'Загрузка…';
+        }
+      })();
+    </script>
+    <noscript>
+      <div class="static-page">
+        <p>Hotfix for Christmas needs JavaScript to run.</p>
+        <p lang="ru">Для игры «Хотфикс для Рождества» нужен JavaScript.</p>
+      </div>
+      <style>#boot { display: none; }</style>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

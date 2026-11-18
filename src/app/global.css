@@ -1,0 +1,36 @@
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f4ecdc;
+}
+
+.game-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* No double-tap zoom anywhere in the game; scrollable lists can still pan (T-012). */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+/* No browser gestures on the 3D forest itself. */
+.game-root canvas {
+  touch-action: none;
+}
+
+.comms-history,
+.puzzle-stage,
+.approve-card {
+  touch-action: pan-y;
+}

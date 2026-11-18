@@ -1,0 +1,174 @@
+.puzzle-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  /* Placeholder hangar interior until the pre-rendered backdrops (T-058). */
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(212, 166, 52, 0.35), transparent 60%),
+    linear-gradient(180deg, #7d2a22 0%, #4e1c18 55%, #2e1512 100%);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.puzzle-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px
+    max(12px, env(safe-area-inset-left));
+}
+
+.puzzle-title {
+  flex: 1;
+  margin: 0;
+  color: var(--cream);
+  font: 700 clamp(16px, 2.4vw, 24px) / 1.2 var(--font);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.puzzle-bar {
+  /* Leave room for the always-visible language and sound controls in the corner. */
+  padding-right: max(190px, calc(env(safe-area-inset-right) + 180px));
+  min-height: 48px;
+}
+
+/* Reset and close: a centred bar at the bottom of the hangar screen. */
+.puzzle-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  /* Same bottom line as "Enter hangar" and the phone button. */
+  padding: 4px 0 max(var(--edge), env(safe-area-inset-bottom));
+}
+
+.icon-button {
+  box-sizing: border-box;
+  width: var(--btn);
+  height: var(--btn);
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: var(--btn-radius);
+  background: var(--cream);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.icon-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.icon-button:focus-visible,
+.hud-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.puzzle-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  /* Keep clear of the phone in the bottom-right. */
+  padding: 4px 84px 4px 84px;
+}
+
+.puzzle-modal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 10, 8, 0.55);
+  z-index: 2;
+}
+
+.puzzle-modal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: min(480px, 90vw);
+  padding: 18px 22px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--cream);
+  text-align: center;
+  font-size: 16px;
+}
+
+.puzzle-modal-card p {
+  margin: 0;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.hud-button.danger {
+  background: var(--red);
+  color: #fff;
+}
+
+.puzzle-success {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(20, 10, 8, 0.45);
+  color: #fff;
+  font: 800 clamp(22px, 4vw, 40px) / 1.1 var(--font);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+  z-index: 3;
+}
+
+@media (max-height: 420px) {
+  .puzzle-bar {
+    padding-top: max(4px, env(safe-area-inset-top));
+    padding-bottom: 4px;
+  }
+  .puzzle-stage {
+    padding-top: 0;
+    padding-bottom: max(2px, env(safe-area-inset-bottom));
+  }
+  /* Short screens (owner decision): Reset and Close sit top centre, between the
+     title on the left and the language/sound corner on the right, so the board
+     gets every pixel below that one row. */
+  .puzzle-bar {
+    min-height: 56px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: 0;
+    padding-right: 0;
+    align-items: flex-start;
+    max-width: calc(50% - 64px);
+  }
+  .puzzle-title {
+    font-size: 14px;
+    padding-top: 4px;
+  }
+  .puzzle-actions {
+    position: absolute;
+    top: max(var(--edge), env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0;
+    gap: 10px;
+  }
+}
+
+.puzzle-overlay:focus,
+.approve-card:focus {
+  outline: none;
+}

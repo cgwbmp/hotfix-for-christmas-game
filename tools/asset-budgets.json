@@ -1,0 +1,8 @@
+{
+  "$comment": "Triangle budgets per GLB, from docs/budgets.md. Keys are glob-like prefixes under public/assets/.",
+  "characters/": 15000,
+  "reindeer/": 8000,
+  "hangar/shell": 10000,
+  "hangar/props/": 5000,
+  "trees/": 1500
+}

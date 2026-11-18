@@ -1,0 +1,196 @@
+.weather-board {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: min(560px, 80vw);
+}
+
+.weather-line {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fffaf0;
+}
+
+.weather-line.is-refused {
+  animation: seq-shake 360ms steps(6) 1;
+}
+
+.weather-socket {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--cream);
+  cursor: pointer;
+}
+
+.weather-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.weather-gauge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gauge-ticks {
+  display: flex;
+  gap: 2px;
+}
+
+.gauge-ticks span {
+  width: 9px;
+  height: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: #fffaf0;
+}
+
+.gauge-ticks span.on {
+  background: #f2c94c;
+}
+
+.gauge-ticks span.over {
+  background: repeating-linear-gradient(45deg, #c8322b 0 3px, #fffaf0 3px 6px);
+}
+
+.gauge-num {
+  min-width: 34px;
+  font: 800 15px/1 var(--font);
+}
+
+.weather-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  min-height: 52px;
+  padding: 4px;
+  border: 2px dashed #b5a47e;
+  border-radius: 10px;
+}
+
+.battery {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 2px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #b9e0a5;
+  cursor: pointer;
+}
+
+.battery.is-selected {
+  outline: 4px solid var(--gold);
+  transform: translateY(-3px);
+}
+
+.battery-glyph {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.battery-body {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font: 800 16px/1 var(--font);
+}
+
+.pips {
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.pips i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.weather-loop {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.weather-loop-battery {
+  padding: 6px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #b9e0a5;
+  animation: weather-loop 3s steps(1) infinite;
+}
+
+.weather-loop-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fffaf0;
+}
+
+.weather-loop-fill {
+  width: 60px;
+  height: 18px;
+  border: 2px solid var(--ink);
+  background: linear-gradient(90deg, #f2c94c 0 var(--fill, 0%), #fffaf0 var(--fill, 0%));
+  animation: weather-fill 3s steps(1) infinite;
+}
+
+@keyframes weather-loop {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateX(30px);
+    opacity: 0.4;
+  }
+}
+
+@keyframes weather-fill {
+  0% {
+    --fill: 0%;
+    background: #fffaf0;
+  }
+  40% {
+    background: linear-gradient(90deg, #f2c94c 0 40%, #fffaf0 40%);
+  }
+}
+
+@media (max-height: 420px) {
+  .weather-slots,
+  .weather-tray {
+    min-height: 44px;
+  }
+  .gauge-ticks span {
+    height: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-loop-battery,
+  .weather-loop-fill,
+  .weather-line.is-refused {
+    animation: none;
+  }
+}

@@ -1,0 +1,173 @@
+.comms-board {
+  align-items: stretch;
+  gap: 12px;
+}
+
+.comms-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 230px;
+}
+
+.comms-history {
+  flex: 1;
+  max-height: min(46vh, 300px);
+  min-height: 120px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fffaf0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.comms-history li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.comms-pegs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+}
+
+.comms-nums {
+  margin-left: 4px;
+  font: 700 12px/1 var(--font);
+}
+
+.comms-legend {
+  font: 12px/1.6 var(--font);
+}
+
+.comms-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.comms-slots {
+  display: flex;
+  gap: 6px;
+}
+
+.comms-slot {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 3px dashed #8c7b57;
+  border-radius: 12px;
+  background: #fffaf0;
+  cursor: pointer;
+}
+
+.comms-slot:disabled {
+  cursor: default;
+}
+
+.comms-palette {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  gap: 6px;
+}
+
+.comms-symbol {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--cream);
+  cursor: pointer;
+}
+
+.comms-loop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comms-loop-slot {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed #8c7b57;
+  border-radius: 10px;
+  animation: comms-drop 4s steps(1) infinite;
+}
+
+.comms-loop-1 {
+  animation-delay: 0.4s;
+}
+.comms-loop-2 {
+  animation-delay: 0.8s;
+}
+.comms-loop-3 {
+  animation-delay: 1.2s;
+}
+
+.comms-loop-fb {
+  animation: comms-fb 4s steps(1) infinite;
+}
+
+@keyframes comms-drop {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes comms-fb {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (max-height: 420px) {
+  .comms-history {
+    max-height: 190px;
+  }
+  .comms-slot,
+  .comms-symbol {
+    width: 46px;
+    height: 46px;
+  }
+  .comms-palette {
+    grid-template-columns: repeat(3, 46px);
+    gap: 4px;
+  }
+  .comms-left {
+    min-width: 170px;
+  }
+  .comms-legend {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comms-loop-slot,
+  .comms-loop-fb {
+    animation: none;
+  }
+}

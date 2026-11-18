@@ -1,0 +1,58 @@
+/* Shared placeholder look for puzzle boards (final art: T-059). */
+.board {
+  --tile: clamp(44px, min(11vw, 12.5vh), 84px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--cream);
+  box-shadow: 0 5px 0 var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.tile-button {
+  width: var(--tile);
+  height: var(--tile);
+  padding: 0;
+  border: 2px solid #c9b994;
+  border-radius: 10px;
+  background: #fffaf0;
+  cursor: pointer;
+  display: block;
+}
+
+.tile-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+  position: relative;
+  z-index: 1;
+}
+
+.tile-button:disabled {
+  cursor: default;
+}
+
+.tile-static {
+  background: #e9dfc9;
+  cursor: default;
+}
+
+.loop-figure {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-height: 420px) {
+  .board {
+    padding: 6px;
+    gap: 6px;
+    border-width: 2px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+}

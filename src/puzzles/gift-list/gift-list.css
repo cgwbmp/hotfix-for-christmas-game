@@ -1,0 +1,242 @@
+.gift-board {
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.clue-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clue-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 4px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fffaf0;
+}
+
+.gift-children {
+  display: flex;
+  gap: 8px;
+}
+
+.gift-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 76px;
+  padding: 4px;
+  border: 2px solid #c9b994;
+  border-radius: 12px;
+  background: #fffaf0;
+  cursor: pointer;
+}
+
+.gift-slot {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 3px dashed #b5a47e;
+  border-radius: 10px;
+}
+
+.gift-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 60px;
+  min-width: 260px;
+  padding: 4px 8px;
+  border: 2px dashed #b5a47e;
+  border-radius: 12px;
+}
+
+.gift-item {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fffaf0;
+  cursor: pointer;
+}
+
+.gift-item.is-selected,
+.gift-child.is-selected {
+  outline: 4px solid var(--gold);
+  outline-offset: 1px;
+  transform: translateY(-3px);
+}
+
+.not-yet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 15px/1 var(--font);
+}
+
+.gift-loop {
+  position: relative;
+  width: 200px;
+  height: 110px;
+}
+
+.gift-loop-child {
+  position: absolute;
+  right: 10px;
+  top: 0;
+}
+
+.gift-loop-gift {
+  position: absolute;
+  left: 10px;
+  top: 40px;
+  animation: gift-hop 3s steps(1) infinite;
+}
+
+@keyframes gift-hop {
+  0% {
+    transform: translate(0, 0);
+  }
+  33% {
+    transform: translate(60px, -20px);
+  }
+  55% {
+    transform: translate(118px, 20px);
+  }
+  85% {
+    transform: translate(118px, 20px);
+  }
+}
+
+.clue-pics {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.clue-card.clue-yes {
+  background: #e7f3e2;
+}
+
+@media (max-height: 420px) {
+  .gift-board {
+    gap: 4px;
+    padding: 6px;
+  }
+  .clue-card svg {
+    width: 24px;
+    height: 24px;
+  }
+  .gift-children {
+    gap: 4px;
+  }
+  .gift-child {
+    min-width: 0;
+    padding: 2px;
+  }
+  .gift-child > svg {
+    width: 34px;
+    height: 34px;
+  }
+  .clue-card svg {
+    width: 22px;
+    height: 22px;
+  }
+  .gift-slot {
+    width: 44px;
+    height: 44px;
+  }
+  .gift-tray {
+    min-height: 50px;
+  }
+  .gift-item {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-loop-gift {
+    animation: none;
+  }
+}
+
+/* Short landscape screens (phones): clues scroll in a column on the left,
+   children and gifts sit on the right, so everything is on screen at once. */
+@media (max-height: 420px) {
+  .gift-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'clues kids'
+      'clues tray';
+    align-items: start;
+    max-width: 100%;
+  }
+  .clue-list {
+    grid-area: clues;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    max-height: calc(100dvh - 84px);
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  .clue-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .gift-children {
+    grid-area: kids;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+  }
+  .gift-tray {
+    grid-area: tray;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    min-width: 0;
+  }
+}
+
+@media (max-height: 420px) {
+  .gift-child {
+    flex-direction: row;
+    gap: 2px;
+  }
+  .gift-child > svg {
+    width: 32px;
+    height: 32px;
+  }
+  .gift-slot {
+    width: 44px;
+    height: 44px;
+  }
+  .gift-slot svg {
+    width: 32px;
+    height: 32px;
+  }
+  .gift-item {
+    width: 46px;
+    height: 46px;
+  }
+  .gift-item svg {
+    width: 34px;
+    height: 34px;
+  }
+}

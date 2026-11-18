@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      react-three:
+        patterns: ['three', '@types/three', '@react-three/*']
+      lint:
+        patterns: ['eslint*', '@eslint/*', 'typescript-eslint', 'globals']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

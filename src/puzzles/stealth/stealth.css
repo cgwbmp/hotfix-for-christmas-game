@@ -1,0 +1,151 @@
+.mirror-board {
+  --tile: clamp(44px, min(9vw, 11vh), 72px);
+  flex-direction: row;
+  gap: 12px;
+}
+
+.mirror-area {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--tile));
+  /* The sensor row is shorter than a cell row. */
+  grid-template-rows: repeat(calc(var(--rows) - 1), var(--tile)) calc(var(--tile) * 0.6);
+}
+
+.mirror-cell {
+  margin: 1px;
+  padding: 4px;
+  border: 2px solid #d8c9a6;
+  border-radius: 6px;
+  background: #fffaf0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.mirror-cell.is-crate {
+  background: transparent;
+  border-color: transparent;
+}
+
+.mirror-cell.is-dragging {
+  opacity: 0.35;
+}
+
+.mirror-emitter {
+  grid-column: 1;
+}
+
+.mirror-beam {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.beam-flow {
+  animation: beam-flow 1s linear infinite;
+}
+
+@keyframes beam-flow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.mirror-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  min-width: calc(var(--tile) + 20px);
+  border: 2px dashed #b5a47e;
+  border-radius: 12px;
+}
+
+.mirror-tray-item {
+  width: var(--tile);
+  height: var(--tile);
+  padding: 4px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fffaf0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mirror-tray-item.is-selected {
+  outline: 4px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.mirror-ghost {
+  position: fixed;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.mirror-loop-cell {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  border: 2px solid #d8c9a6;
+  border-radius: 10px;
+  background: #fffaf0;
+}
+
+.mirror-loop-a,
+.mirror-loop-b {
+  position: absolute;
+  inset: 8px;
+}
+
+.mirror-loop-a {
+  animation: loop-a 3s steps(1) infinite;
+}
+
+.mirror-loop-b {
+  animation: loop-b 3s steps(1) infinite;
+}
+
+@keyframes loop-a {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+  20% {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    opacity: 0;
+  }
+}
+
+@keyframes loop-b {
+  0%,
+  59% {
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam-flow,
+  .mirror-loop-a,
+  .mirror-loop-b {
+    animation: none;
+  }
+}
+
+@media (max-height: 420px) {
+  .mirror-board {
+    padding: 4px 6px;
+    gap: 8px;
+  }
+}

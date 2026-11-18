@@ -1,0 +1,426 @@
+:root {
+  --red: #c8322b;
+  --red-dark: #9e2420;
+  --evergreen: #2f6b3a;
+  --cream: #f1e3c4;
+  --gold: #d4a634;
+  --snow: #f7f4ee;
+  --ink: #1d1d1f;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* One button size everywhere; icon-only buttons are square; the phone is 1.5×. */
+  --btn: 48px;
+  --btn-radius: 12px;
+  --btn-phone: calc(var(--btn) * 1.5);
+  /* Gap between HUD controls and the screen edge (all four sides). */
+  --edge: 12px;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.world-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.world-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.hangar-label {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.9);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.nameplate {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.redaction {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.redaction-bar {
+  display: inline-block;
+  width: 3.2em;
+  height: 0.95em;
+  background: #000;
+  border-radius: 2px;
+  vertical-align: -0.1em;
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.hud-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--btn);
+  height: var(--btn);
+  padding: 0 20px;
+  border: 3px solid var(--ink);
+  border-radius: var(--btn-radius);
+  background: var(--cream);
+  color: var(--ink);
+  font: 700 16px/1.1 var(--font);
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.hud-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.hud-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.enter-button {
+  position: absolute;
+  left: 50%;
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--gold);
+}
+
+.enter-button:active {
+  transform: translateX(-50%) translateY(2px);
+}
+
+.edge-arrows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none !important;
+  overflow: hidden;
+}
+
+.edge-arrow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.move-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  /* `translate`, not `transform`: the pulse animates `scale`, which must grow around the centre. */
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(255, 250, 240, 0.92);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font);
+  pointer-events: none !important;
+  animation: hint-pulse 1.6s ease-in-out infinite;
+}
+
+.move-hint.is-touch {
+  left: max(24px, env(safe-area-inset-left));
+  bottom: 170px;
+  translate: none;
+}
+
+@keyframes hint-pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+    scale: 1;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.06;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .move-hint {
+    animation: none;
+  }
+}
+
+.sound-hint {
+  position: absolute;
+  top: max(72px, calc(env(safe-area-inset-top) + 60px));
+  right: max(var(--edge), env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.92);
+  font: 600 13px/1 var(--font);
+  pointer-events: none !important;
+  animation: hint-pulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-hint {
+    animation: none;
+  }
+}
+
+/* The declassified name: the black bar slides away (slowly, no flash). */
+.redaction-reveal {
+  position: relative;
+  display: inline-block;
+}
+
+.redaction-wipe {
+  position: absolute;
+  inset: -1px -2px;
+  background: #000;
+  border-radius: 2px;
+  transform-origin: right center;
+  animation: redaction-wipe 1.6s ease-in-out 0.3s forwards;
+}
+
+@keyframes redaction-wipe {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .redaction-wipe {
+    animation: none;
+    display: none;
+  }
+}
+
+.approve-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 10, 8, 0.45);
+}
+
+.approve-card {
+  width: min(560px, 92vw);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 18px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: #fffdf8;
+  box-shadow: 0 6px 0 var(--ink);
+  font: 15px/1.4 var(--font);
+}
+
+.approve-card header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.approve-card h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.approve-sub {
+  margin: 6px 0 12px;
+  color: #444;
+}
+
+.diff {
+  border: 2px solid #d0c8b8;
+  border-radius: 8px;
+  overflow: hidden;
+  font:
+    14px/1.6 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.diff-file {
+  padding: 4px 10px;
+  background: #efe8da;
+  font-weight: 700;
+}
+
+.diff-line {
+  padding: 2px 10px;
+}
+
+.diff-line.del {
+  background: #fde2df;
+  text-decoration: line-through;
+}
+
+.diff-line.add {
+  background: #def3d8;
+  font-weight: 700;
+}
+
+.approve-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.approve-button {
+  background: #2f6b3a;
+  color: #fff;
+}
+
+.approve-card.ending {
+  text-align: center;
+}
+
+.approve-card.ending h2 {
+  font-size: clamp(24px, 4vw, 36px);
+  margin: 6px 0;
+}
+
+.ending-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+/* The dashed divider has the same gap above and below it. */
+.approve-card.ending > p {
+  margin: 0;
+}
+
+.ending-panel {
+  margin-top: 16px;
+  padding: 16px 10px 0;
+  border-top: 2px dashed #d0c8b8;
+}
+
+.ending-panel > p {
+  margin: 0 0 12px;
+}
+
+.ending-reopen {
+  position: absolute;
+  top: max(var(--edge), env(safe-area-inset-top));
+  left: max(var(--edge), env(safe-area-inset-left));
+  width: var(--btn);
+  padding: 0;
+}
+
+.joystick {
+  position: absolute;
+  left: max(var(--edge), env(safe-area-inset-left));
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+  width: 128px;
+  height: 128px;
+  border: 3px solid rgba(29, 29, 31, 0.7);
+  border-radius: 50%;
+  background: rgba(255, 250, 240, 0.55);
+  touch-action: none;
+  display: grid;
+  place-items: center;
+}
+
+.joystick-knob {
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 3px 0 var(--ink);
+  pointer-events: none;
+}
+
+.rotate-prompt {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: #f7f4ee;
+  color: var(--ink);
+  font: 700 20px/1.3 var(--font);
+  text-align: center;
+}
+
+/* Top-right corner: language and sound, always visible, above every overlay. */
+.corner-controls {
+  position: absolute;
+  top: max(var(--edge), env(safe-area-inset-top));
+  right: max(var(--edge), env(safe-area-inset-right));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mute-button {
+  width: var(--btn);
+  padding: 0;
+}
+
+.lang-select {
+  box-sizing: border-box;
+  height: var(--btn);
+  padding: 0 32px 0 12px;
+  border: 3px solid var(--ink);
+  border-radius: var(--btn-radius);
+  background: var(--cream)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231d1d1f' stroke-width='2'/%3E%3C/svg%3E")
+    no-repeat right 10px center / 12px 8px;
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font: 700 15px/1 var(--font);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.lang-select:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (max-height: 420px) {
+  :root {
+    --btn: 44px;
+  }
+}

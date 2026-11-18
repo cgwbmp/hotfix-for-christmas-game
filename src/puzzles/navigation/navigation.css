@@ -1,0 +1,148 @@
+.nav-board {
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.nav-map {
+  width: clamp(210px, min(36vw, 62vh), 420px);
+  height: auto;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.nav-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 330px;
+}
+
+.nav-program {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-slot {
+  position: relative;
+  width: 44px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed #8c7b57;
+  border-radius: 10px;
+  background: #fffaf0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.nav-slot-n {
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  font: 700 10px/1 var(--font);
+  color: #6b5b3d;
+}
+
+.nav-slot.is-active {
+  border-style: solid;
+  border-color: var(--ink);
+  background: #f2c94c;
+}
+
+.nav-slot.is-fail {
+  border: 3px solid var(--red);
+  background: repeating-linear-gradient(45deg, #fde2df 0 6px, #fffaf0 6px 12px);
+}
+
+.nav-slot.is-dragging {
+  opacity: 0.4;
+}
+
+.nav-palette {
+  display: flex;
+  gap: 6px;
+}
+
+.nav-block {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--cream);
+  cursor: pointer;
+}
+
+.nav-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-loop {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav-loop-prog {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-loop-second {
+  animation: nav-loop-in 4s steps(1) infinite;
+}
+
+.nav-loop-sleigh {
+  animation: nav-loop-sleigh 4s steps(1) infinite;
+}
+
+@keyframes nav-loop-in {
+  0%,
+  24% {
+    opacity: 0;
+  }
+  25%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes nav-loop-sleigh {
+  0%,
+  49% {
+    transform: translate(50px, 100px);
+  }
+  50%,
+  74% {
+    transform: translate(50px, 0);
+  }
+  75%,
+  100% {
+    transform: translate(50px, 0) rotate(-90deg);
+    transform-origin: 50px 50px;
+  }
+}
+
+@media (max-height: 420px) {
+  .nav-board {
+    gap: 8px;
+  }
+  .nav-block {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-loop-second,
+  .nav-loop-sleigh {
+    animation: none;
+  }
+}
