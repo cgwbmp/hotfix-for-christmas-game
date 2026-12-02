@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import {
+  Color,
   Euler,
   Matrix4,
   Quaternion,
@@ -35,19 +36,39 @@ export function composeInstance(t: InstanceTransform, out: Matrix4 = m): Matrix4
   return out.compose(p, q, s);
 }
 
-/** One draw call for many copies of one shape (budget: docs/budgets.md). */
+const tint = new Color();
+
+/**
+ * Objects on this layer are drawn only into the sun's shadow map (src/world/Scene.tsx enables it on
+ * the shadow camera; the play camera sees layer 0 only): a cheap stand-in casts the shadow of a
+ * detailed model (T-056, the hangar shells).
+ */
+export const SHADOW_ONLY_LAYER = 1;
+
+/**
+ * One draw call for many copies of one shape (budget: docs/budgets.md). `colors` tints each copy
+ * (multiplied with the material's colour and texture). With `cull`, the camera skips the whole
+ * mesh when the bounding sphere of all its copies is out of view. With `layer`, the mesh lives only
+ * on that layer (a shadow stand-in on SHADOW_ONLY_LAYER is drawn into the shadow map, not on screen).
+ */
 export function Instanced({
   geometry,
   material,
   items,
+  colors,
   castShadow = true,
   receiveShadow = false,
+  cull = false,
+  layer,
 }: {
   geometry: BufferGeometry;
   material: Material;
   items: readonly InstanceTransform[];
+  colors?: readonly string[];
   castShadow?: boolean;
   receiveShadow?: boolean;
+  cull?: boolean;
+  layer?: number;
 }) {
   const ref = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -55,15 +76,20 @@ export function Instanced({
     if (!mesh) return;
     items.forEach((t, i) => mesh.setMatrixAt(i, composeInstance(t)));
     mesh.instanceMatrix.needsUpdate = true;
+    if (colors) {
+      colors.forEach((c, i) => mesh.setColorAt(i, tint.set(c)));
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
     mesh.computeBoundingSphere();
-  }, [items]);
+    if (layer !== undefined) mesh.layers.set(layer);
+  }, [items, colors, layer]);
   return (
     <instancedMesh
       ref={ref}
       args={[geometry, material, items.length]}
       castShadow={castShadow}
       receiveShadow={receiveShadow}
-      frustumCulled={false}
+      frustumCulled={cull}
     />
   );
 }

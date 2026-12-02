@@ -1,0 +1,47 @@
+{
+  "asset": "tree-pine",
+  "task": "T-051",
+  "plan": "Meshy Pro",
+  "date": "2026-11-18",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (ImageMagick)",
+      "input": "references/world.jpeg (2400x1792), standalone tree behind the top-centre hangar",
+      "region": "250x340+875+115 (x 875-1125, y 115-455)",
+      "output": "tree-crop.png",
+      "note": "one whole three-tier tree with its trunk; neighbouring trees and a hangar edge also in frame. The front-row trees along the bottom edge were cut off below the lowest tier, with no trunk visible",
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1ef98-eab0-7341-b658-d068d48afbde",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "tree-crop.png (design) + hangar-shell/image_0.png (approved clay style anchor: material, light, background)",
+      "prompt": "Handmade clay (plasticine) toy figure of a single pine tree, exactly the design of the trees in the first reference, in the same smooth matte clay material, soft studio light and plain warm cream background as the second reference. Three stacked, soft, rounded evergreen (#2f6b3a) clay cones, each tier slightly wavy at its rim, getting smaller toward a rounded tip, on a short thick brown (#7a4b2a) clay trunk that is clearly visible below the lowest tier. Very simple, smooth, large chunky shapes, subtle hand-pressed texture. Single object, whole and centred, nothing cropped, side view from slightly above, soft even studio light from the upper left, gentle soft shadow. Only this one tree: no other trees, no ground, no snow, no needles, no small bumps, no ornaments, no star, no realism, no glossy plastic, no thin parts, no text, no logos, no busy background, no other objects.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1ef9a-7d2d-707a-940c-e6a1eacbb72f",
+      "parent_task_id": "01a1ef98-eab0-7341-b658-d068d48afbde",
+      "flags": "--input-task-id 01a1ef98-eab0-7341-b658-d068d48afbde --model-type smart-topology --ai-model meshy-t2 --target-polycount 1200 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "tree-pine.glb",
+      "preview": "preview-01a1ef9a-7d2d-707a-940c-e6a1eacbb72f.png",
+      "views": "views.png",
+      "face_count": 1298,
+      "face_limit": 1500,
+      "face_check": "pass",
+      "consumed_credits": 15
+    }
+  ],
+  "total_consumed_credits": 27
+}

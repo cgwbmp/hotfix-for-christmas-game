@@ -6,7 +6,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const BUDGET_KB = 400;
+// Raised from 400 by the owner, 2026-11-18, for the GLB loader (T-052), to 430 on 2026-11-20 for the
+// sound effects (T-071), then to 600 the same day (T-062; docs/budgets.md).
+const BUDGET_KB = 600;
 const DIST = process.argv[2] ?? 'dist';
 
 const files = readdirSync(join(DIST, 'assets')).filter((f) => f.endsWith('.js'));

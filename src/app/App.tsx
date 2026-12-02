@@ -7,23 +7,35 @@ import { ApproveScreen } from '../ui/ApproveScreen';
 import { EdgeArrows } from '../ui/EdgeArrows';
 import { EndingCard } from '../ui/EndingCard';
 import { EnterButton } from '../ui/EnterButton';
+import { IntroCard } from '../ui/IntroCard';
 import { Joystick } from '../ui/Joystick';
 import { RotatePrompt, usePortraitPhone } from '../ui/RotatePrompt';
 import { MoveHint } from '../ui/MoveHint';
 import { SoundHint } from '../ui/SoundHint';
 import { gameStore } from '../game/gameStore';
+import { intro } from './intro';
 import { Phone } from '../phone/Phone';
 import { CornerControls } from '../ui/CornerControls';
 import { PuzzleOverlay } from '../puzzles/PuzzleOverlay';
 import '../ui/hud.css';
 import { AdaptiveQuality } from '../world/AdaptiveQuality';
 import { cameraStore, DISTANCE, PITCH } from '../world/cameraState';
+import { EXPOSURE, TONE_MAPPING } from '../world/look';
 import { player } from '../world/player';
 import { qualityStore } from '../world/quality';
 import { Scene } from '../world/Scene';
 import { WorldLabels } from '../world/WorldLabels';
 
 const showPerf = import.meta.env.DEV && hasQueryFlag('perf');
+/**
+ * Tone mapping and exposure of the clay look (src/world/look.ts). Local clipping is for Santa at his
+ * window (src/world/Santa.tsx); materials without clipping planes are unaffected.
+ */
+const GL_LOOK = {
+  toneMapping: TONE_MAPPING,
+  toneMappingExposure: EXPOSURE,
+  localClippingEnabled: true,
+};
 const PerfProbe = showPerf
   ? lazy(() => import('../debug/PerfProbe').then((m) => ({ default: m.PerfProbe })))
   : null;
@@ -48,12 +60,15 @@ export function App() {
   // A puzzle covers the whole screen: stop drawing the forest behind it (battery, CPU).
   const covered = useStore(gameStore, (s) => s.session.overlay?.kind === 'puzzle');
   const portrait = usePortraitPhone();
+  // Until the intro card's click (T-091): no phone, joystick or "tap for sound" beside it.
+  const introDone = useStore(intro.store, (s) => s.phase === 'done');
   return (
     <div className="game-root">
       <Canvas
         shadows="percentage"
         frameloop={covered || portrait ? 'never' : 'always'}
         dpr={[1, dprCap]}
+        gl={GL_LOOK}
         camera={{
           fov: 40,
           near: 0.5,
@@ -72,15 +87,16 @@ export function App() {
       <WorldLabels />
       <EdgeArrows />
       <div className="hud">
-        <Joystick />
+        {introDone && <Joystick />}
         <EnterButton />
         <MoveHint />
         <CornerControls />
-        <SoundHint />
+        {introDone && <SoundHint />}
         <PuzzleOverlay />
         <ApproveScreen />
         <EndingCard />
-        <Phone />
+        {introDone && <Phone />}
+        <IntroCard />
       </div>
       <RotatePrompt />
       {DebugPanel && (

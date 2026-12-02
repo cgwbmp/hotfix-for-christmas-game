@@ -6,6 +6,11 @@ import { getStation, type StationId } from '../game/stations';
 import { useGame } from '../game/useGame';
 import type { TextKey } from '../i18n/translate';
 import { useT } from '../i18n/useT';
+import { pulse } from '../ui/haptics';
+import { useFocusTrap } from '../ui/useFocusTrap';
+import { prefersReducedMotion } from '../world/animClock';
+import { Backdrop } from './Backdrop';
+import { PuzzleKeysContext, useBoardCursor } from './keyboard';
 import { loadPuzzle } from './registry';
 import type { ErasedPuzzle } from './types';
 import './puzzle.css';
@@ -22,30 +27,32 @@ if (PLAYTEST) {
 /** How long the success beat stays before the overlay closes (≥ 1 s, T-014). */
 export const SUCCESS_BEAT_MS = 1600;
 
-/** Keeps Tab inside the overlay and the phone (which stays usable during puzzles). */
-function useFocusTrap(root: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' || !root.current) return;
-      const scope = [root.current, document.querySelector<HTMLElement>('.phone')].filter(
-        (x): x is HTMLElement => x !== null,
-      );
-      const focusables = scope.flatMap((el) => [
-        ...el.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-        ),
-      ]);
-      if (focusables.length === 0) return;
-      const i = focusables.indexOf(document.activeElement as HTMLElement);
-      const next = e.shiftKey
-        ? focusables[(i - 1 + focusables.length) % focusables.length]
-        : focusables[(i + 1) % focusables.length];
-      e.preventDefault();
-      next?.focus();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [root]);
+/**
+ * The close transition (T-062): a copy of the closing screen, with no test ids, ids, labels or
+ * input, fades away over the forest (puzzle.css `.is-closing`). The real screen goes at once, so
+ * the flow, the forest's frame loop and anything waiting on the test ids see no delay.
+ */
+function fadeOut(el: HTMLElement | null) {
+  if (!el?.parentNode || prefersReducedMotion()) return;
+  const ghost = el.cloneNode(true) as HTMLElement;
+  for (const n of [ghost, ...ghost.querySelectorAll('[data-testid], [id]')])
+    for (const a of [
+      'data-testid',
+      'id',
+      'role',
+      'aria-modal',
+      'aria-labelledby',
+      'aria-describedby',
+      'data-station',
+    ])
+      n.removeAttribute(a);
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  ghost.classList.add('is-closing');
+  el.parentNode.insertBefore(ghost, el);
+  const remove = () => ghost.remove();
+  ghost.addEventListener('animationend', remove);
+  setTimeout(remove, 400);
 }
 
 function Shell({ id, mod }: { id: StationId; mod: ErasedPuzzle }) {
@@ -58,8 +65,39 @@ function Shell({ id, mod }: { id: StationId; mod: ErasedPuzzle }) {
   const [solved, setSolved] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLElement>(null);
+  const resetButton = useRef<HTMLButtonElement>(null);
   const solvedRef = useRef(false);
-  useFocusTrap(root);
+  // Keyboard play (T-080): the key hint shows once the player uses the keyboard here.
+  const [keyboard, setKeyboard] = useState(false);
+  const cursor = useBoardCursor(root, stage, !solved, () => setKeyboard(true));
+  // On short screens the hint takes a line under the board, shrinking it: keep the cursor in view.
+  useEffect(() => {
+    const a = document.activeElement;
+    if (keyboard && a && stage.current?.contains(a)) a.scrollIntoView?.({ block: 'nearest' });
+  }, [keyboard]);
+
+  const close = () => {
+    if (solvedRef.current) return;
+    playSfx('close');
+    gameStore.getState().flush();
+    gameStore.getState().setOverlay(null);
+  };
+
+  const closePrompt = () => {
+    setConfirmReset(false);
+    resetButton.current?.focus({ preventScroll: true });
+  };
+
+  // Tab stays in the overlay (and the phone and corner controls); Esc closes the reset prompt,
+  // else the puzzle. With the chat open, Esc closes the chat first (Phone.tsx).
+  useFocusTrap(root, true, {
+    onEscape: () => {
+      if (gameStore.getState().session.phoneOpen) return;
+      if (confirmReset) closePrompt();
+      else close();
+    },
+  });
 
   useEffect(() => {
     chat.playGoal(id);
@@ -68,27 +106,21 @@ function Shell({ id, mod }: { id: StationId; mod: ErasedPuzzle }) {
     return () => playtest?.closed(id);
   }, [id]);
 
+  // After the trap, which notes what had focus before (to give it back on close).
   useEffect(() => {
     // Focus the dialog itself, not a button: a held Enter (from entering the
     // hangar) must not press "close" on repeat.
     root.current?.focus();
   }, []);
 
-  const close = () => {
-    if (solvedRef.current) return;
-    gameStore.getState().flush();
-    gameStore.getState().setOverlay(null);
-  };
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || gameStore.getState().session.phoneOpen) return;
-      if (confirmReset) setConfirmReset(false);
-      else close();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  // As the overlay closes (the player, or the solve), its copy fades out (T-062).
+  useEffect(
+    () =>
+      gameStore.subscribe((now, was) => {
+        if (was.session.overlay && !now.session.overlay) fadeOut(root.current);
+      }),
+    [],
+  );
 
   // The latest state, so several actions in one frame chain correctly.
   const latest = useRef(state);
@@ -96,8 +128,13 @@ function Shell({ id, mod }: { id: StationId; mod: ErasedPuzzle }) {
   const dispatch = useCallback(
     (action: unknown) => {
       if (solvedRef.current) return;
-      const next = mod.apply(latest.current, action);
+      const prev = latest.current;
+      const next = mod.apply(prev, action);
       latest.current = next;
+      // A short vibration where supported (T-062): each action, a miss, the solve.
+      const { muted } = gameStore.getState().settings;
+      if (mod.isSolved(next)) pulse('solve', muted);
+      else if (next !== prev) pulse(mod.attemptFailed?.(prev, next) ? 'miss' : 'tap', muted);
       setState(next);
       gameStore.getState().setPuzzleState(id, mod.serialize(next));
       if (mod.isSolved(next)) {
@@ -121,7 +158,8 @@ function Shell({ id, mod }: { id: StationId; mod: ErasedPuzzle }) {
     latest.current = fresh;
     setState(fresh);
     gameStore.getState().setPuzzleState(id, mod.serialize(fresh));
-    setConfirmReset(false);
+    closePrompt();
+    playSfx('click');
   };
 
   // Pip's goal message introduces each puzzle; there is no help button or mechanic
@@ -134,26 +172,48 @@ function Shell({ id, mod }: { id: StationId; mod: ErasedPuzzle }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="puzzle-title"
+      aria-describedby="puzzle-goal puzzle-keys"
       data-testid="puzzle-overlay"
       data-station={id}
       tabIndex={-1}
+      onKeyDownCapture={cursor.onKeyDownCapture}
+      onKeyDown={cursor.onKeyDown}
+      onFocus={cursor.onFocus}
     >
+      <Backdrop id={id} />
       <header className="puzzle-bar">
         <h2 id="puzzle-title" className="puzzle-title">
           {t(station.systemKey as TextKey)}
         </h2>
+        {/* Pip's goal, read with the dialog's name when it opens (the chat stays quiet in puzzles). */}
+        <p id="puzzle-goal" className="sr-only">
+          {t(`goal.${id}` as TextKey)}
+        </p>
       </header>
-      <main className="puzzle-stage">
-        <View state={state} dispatch={dispatch} solved={solved} />
+      <main className="puzzle-stage" ref={stage}>
+        <PuzzleKeysContext value={cursor.register}>
+          <View state={state} dispatch={dispatch} solved={solved} />
+        </PuzzleKeysContext>
       </main>
+      <p
+        id="puzzle-keys"
+        className={keyboard ? 'puzzle-keys' : 'sr-only'}
+        data-testid="puzzle-keys"
+      >
+        {t(`puzzle.keys.${id}` as TextKey)}
+      </p>
       <footer className="puzzle-actions">
         <button
+          ref={resetButton}
           type="button"
           className="icon-button"
           aria-label={t('puzzle.reset')}
           data-testid="puzzle-reset"
           disabled={solved}
-          onClick={() => setConfirmReset(true)}
+          onClick={() => {
+            setConfirmReset(true);
+            playSfx('click');
+          }}
         >
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
             <path
@@ -200,7 +260,16 @@ function Shell({ id, mod }: { id: StationId; mod: ErasedPuzzle }) {
           <div className="puzzle-modal-card">
             <p id="reset-q">{t('puzzle.resetConfirm')}</p>
             <div className="modal-buttons">
-              <button type="button" className="hud-button" onClick={() => setConfirmReset(false)}>
+              {/* The prompt takes focus; Esc or Cancel hands it back to the reset button. */}
+              <button
+                type="button"
+                className="hud-button"
+                autoFocus
+                onClick={() => {
+                  closePrompt();
+                  playSfx('click');
+                }}
+              >
                 {t('puzzle.cancel')}
               </button>
               <button

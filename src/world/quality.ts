@@ -3,23 +3,27 @@ import { createStore } from 'zustand/vanilla';
 /** Adaptive quality (docs/budgets.md): steps applied in order while fps stays low. */
 export interface QualityState {
   dprCap: number;
-  postProcessing: boolean;
+  /**
+   * The costly parts of the clay look (T-057, ADR 0013; there is no post-processing pass): the
+   * 2048² soft shadow map and the glow halos. Off: a 1024² shadow map and no halos.
+   */
+  softEffects: boolean;
   /** Human-readable steps taken, shown in the perf overlay. */
   log: string[];
 }
 
-export type QualityStep = { kind: 'dpr'; cap: number } | { kind: 'post-off' };
+export type QualityStep = { kind: 'dpr'; cap: number } | { kind: 'effects-off' };
 
 export const QUALITY_STEPS: readonly QualityStep[] = [
   { kind: 'dpr', cap: 1.5 },
   { kind: 'dpr', cap: 1 },
-  { kind: 'post-off' },
+  { kind: 'effects-off' },
 ];
 
 export const MAX_DPR = 2;
 
 export function initialQuality(): QualityState {
-  return { dprCap: MAX_DPR, postProcessing: true, log: [] };
+  return { dprCap: MAX_DPR, softEffects: true, log: [] };
 }
 
 /** Applies the next step that changes anything; returns null when nothing is left. */
@@ -28,11 +32,16 @@ export function degrade(state: QualityState): QualityState | null {
     if (step.kind === 'dpr' && step.cap < state.dprCap) {
       return { ...state, dprCap: step.cap, log: [...state.log, `DPR → ${step.cap}`] };
     }
-    if (step.kind === 'post-off' && state.postProcessing) {
-      return { ...state, postProcessing: false, log: [...state.log, 'post-processing off'] };
+    if (step.kind === 'effects-off' && state.softEffects) {
+      return { ...state, softEffects: false, log: [...state.log, 'soft effects off'] };
     }
   }
   return null;
+}
+
+/** The sun's shadow map, per side: the soft 2048² one, or 1024² once soft effects are off. */
+export function shadowMapSize(softEffects: boolean): number {
+  return softEffects ? 2048 : 1024;
 }
 
 /**

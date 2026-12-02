@@ -1,0 +1,56 @@
+<!doctype html><html><body style="margin:0">
+<script type="module">
+import * as THREE from 'three';
+import { makeRenderer, makeStudio, makeVariants, renderGrid, boneWorld } from './lib/stage.js';
+const q = new URLSearchParams(location.search);
+const sheet = q.get('sheet') ?? 'parts';
+const renderer = makeRenderer(64, 64);
+const scene = makeStudio();
+const at = (x, y, z) => [x, y, z];
+const FRONT34 = { target: at(0, 0.8, 0), offset: [1.7, 0.55, 2.7], fov: 32 };
+const BACK34 = { target: at(0, 0.8, 0), offset: [-1.7, 0.55, -2.7], fov: 32 };
+const SIDE = { target: at(0, 0.8, 0), offset: [3.4, 0.1, 0], fov: 30 };
+const FRONT = { target: at(0, 0.8, 0), offset: [0, 0.1, 3.4], fov: 30 };
+let panels, cols, cw = 320, ch = 400, title;
+const T = (q.get('times') ?? '0,0.25,0.5').split(',').map(Number);
+if (sheet === 'parts') {
+  const V = await makeVariants(['parts']);
+  panels = [FRONT, BACK34, SIDE, FRONT34].map((cam) => ({ v: V.parts, p: { bind: true }, cam, label: 'bind pose' }));
+  panels.push(...[FRONT34, SIDE].map((cam) => ({ v: V.parts, p: { clip: T[1] }, cam, label: `walk t=${T[1]}` })));
+  cols = 6; title = 'Mary split by part bone (flat colour per rigid part), bind pose and walk';
+}
+if (sheet === 'compare') {
+  const V = await makeVariants(['smooth', 'Ad', 'A', 'B', 'Bs']);
+  panels = [];
+  for (const k of ['smooth', 'Ad', 'A', 'B', 'Bs']) {
+    for (const t of T) panels.push({ v: V[k], p: { clip: t }, cam: FRONT34, label: `${V[k].label}  t=${t}s` });
+    for (const t of T.slice(0, 2)) panels.push({ v: V[k], p: { clip: t }, cam: SIDE, label: `side t=${t}s` });
+  }
+  cols = T.length + 2; title = 'Rig test: Meshy walk clip posed on each rig (front 3/4 and side)';
+}
+if (sheet === 'closeup') {
+  // Joint close-ups on two poses: the Meshy walk at t and the hand-written passing pose (deep knee bend, arm swing).
+  const V = await makeVariants(['smooth', 'Ad', 'A', 'B', 'Bs']);
+  const t = Number(q.get('t') ?? 0.25);
+  const mid = (a, b, k) => (v) => boneWorld(v, a).lerp(boneWorld(v, b), k);
+  const upper = { target: mid('LeftArm', 'LeftForeArm', 0.7), offset: [1.5, 0.35, 1.1], fov: 30 };
+  const lower = { target: mid('RightUpLeg', 'RightLeg', 0.8), offset: [-1.7, 0.2, 1.1], fov: 30 };
+  panels = [];
+  for (const k of ['smooth', 'Ad', 'A', 'B', 'Bs']) {
+    const name = V[k].label;
+    panels.push({ v: V[k], p: { clip: t }, cam: upper, label: `${name}: shoulder/elbow, clip t=${t}` });
+    panels.push({ v: V[k], p: { hand: 2 }, cam: upper, label: 'shoulder/elbow, hand pose (arm 30° fwd)' });
+    panels.push({ v: V[k], p: { clip: t }, cam: lower, label: `R hip/knee, clip t=${t}` });
+    panels.push({ v: V[k], p: { hand: 1 }, cam: lower, label: 'R hip/knee, hand pose (knee 38°)' });
+  }
+  cols = 4; cw = 380; ch = 380; title = 'Joint close-ups (L shoulder/elbow, R hip/knee): Meshy walk frame and the deepest hand-written poses';
+}
+if (sheet === 'hand') {
+  const V = await makeVariants([q.get('v') ?? 'B']);
+  const v = Object.values(V)[0];
+  panels = [0, 1, 2, 3].flatMap((i) => [{ v, p: { hand: i }, cam: SIDE, label: `pose ${i}` }, { v, p: { hand: i }, cam: FRONT34 }]);
+  cols = 8; cw = 240; ch = 330; title = 'Hand-written 4-pose walk';
+}
+renderGrid(renderer, scene, panels, cols, cw, ch, title);
+window.__done = true;
+</script></body></html>

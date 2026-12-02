@@ -1,0 +1,127 @@
+{
+  "asset": "hangar-backdrops",
+  "task": "T-058",
+  "service": "Hydrogen",
+  "plan": "Google subscription (owner's)",
+  "model": "Nano Banana 2 (Gemini image generation)",
+  "date": "2026-11-20",
+  "date_source": "the source files' modification times (2026-11-20, 12:52–13:02 local), not stated by the owner",
+  "licence": "Commercial use permitted under Google's terms for Gemini-generated images (owner's statement, 2026-11-20)",
+  "licenceStatus": "owner-stated; confirm in T-008",
+  "owner_note": [
+    {
+      "date": "2026-11-20",
+      "about": "service and plan",
+      "quote": "images from Hydrogen, plus google subscribtion"
+    },
+    {
+      "date": "2026-11-20",
+      "about": "model and licence",
+      "quote": "commercial use is permitted across Google's terms for Gemini-generated images. (Nano Banana 2)"
+    }
+  ],
+  "prompt_source": "docs/art/t058/prompts.md: the style block followed by the station's scene, as written for the owner. Whether the owner used it verbatim, and whether the clay style anchor (assets-src/meshy/hangar-shell/image_0.png) was attached, is not recorded.",
+  "delivery_note": "prompts.md asked for 2560x1440 PNGs in assets-src/backdrops/; the owner delivered 2752x1536 JPEGs in references/, used as the raw sources where they are.",
+  "encoded_by": "pnpm backdrops (tools/backdrops.ts) to public/assets/backdrops/",
+  "images": [
+    {
+      "station": "engine",
+      "source": "references/engine.jpeg",
+      "bytes": 2367856,
+      "width": 2752,
+      "height": 1536,
+      "format": "jpeg",
+      "sha256": "7fb23d3ef7cc20ee471e5c28c4f2feb40129b50ab56a66e005f6618664636300",
+      "file_modified_local": "2026-11-20 12:52:48",
+      "prompt": "Handmade clay (plasticine) diorama photographed like a stop-motion set: smooth matte clay with a subtle hand-pressed texture and soft rounded edges. The interior of a small half-cylinder hangar: curved festive-red walls (#c8322b) with cream (#f1e3c4) and gold (#d4a634) arched ribs, and a warm honey-wood plank floor. Soft warm light from two round hanging lamps, cool winter daylight from one small side window, gentle soft shadows. Camera at standing eye height, centred, looking straight at the back wall; wide 16:9 frame. Keep the middle third of the frame calm and empty: a plain, softly lit back wall and clear floor, with all equipment along the left and right sides and the edges. Chunky toy proportions, nothing thin. No people, no animals, no reindeer, no text, no letters, no numbers, no logos, no writing on screens, no realism, no glossy plastic, no metal shine. On the left, a big chunky clay battery block with fat red and black clay cables coiling across the floor. On the right, a rounded clay sleigh engine with orange clay pipes, brown pipe couplings and a round brass gauge. Thick orange pipes run along both side walls. Square wire tiles with bent clay wires are stacked on a low shelf."
+    },
+    {
+      "station": "stabilizers",
+      "source": "references/stabilizers.jpeg",
+      "bytes": 2347431,
+      "width": 2752,
+      "height": 1536,
+      "format": "jpeg",
+      "sha256": "1f2266e4dfc7bb3330e6300343703db2015d960e0bc9021f6c6ed7b1d585c44f",
+      "file_modified_local": "2026-11-20 12:54:13",
+      "prompt": "Handmade clay (plasticine) diorama photographed like a stop-motion set: smooth matte clay with a subtle hand-pressed texture and soft rounded edges. The interior of a small half-cylinder hangar: curved festive-red walls (#c8322b) with cream (#f1e3c4) and gold (#d4a634) arched ribs, and a warm honey-wood plank floor. Soft warm light from two round hanging lamps, cool winter daylight from one small side window, gentle soft shadows. Camera at standing eye height, centred, looking straight at the back wall; wide 16:9 frame. Keep the middle third of the frame calm and empty: a plain, softly lit back wall and clear floor, with all equipment along the left and right sides and the edges. Chunky toy proportions, nothing thin. No people, no animals, no reindeer, no text, no letters, no numbers, no logos, no writing on screens, no realism, no glossy plastic, no metal shine. On the left, a workbench holding two cream four-bladed clay propellers on gold posts. On the right, a wooden rail with four small brass clay bells hanging from it, and below it a row of four round clay lamps in red, green, blue and yellow, softly lit. A spirit level and a few clay bolts lie on the bench."
+    },
+    {
+      "station": "gift-list",
+      "source": "references/gift-list.jpeg",
+      "bytes": 2396321,
+      "width": 2752,
+      "height": 1536,
+      "format": "jpeg",
+      "sha256": "76ae8659aa9b3fdf36a6324cf9cfd87be1858c41d6c251bc95b29a660226c78e",
+      "file_modified_local": "2026-11-20 12:55:12",
+      "prompt": "Handmade clay (plasticine) diorama photographed like a stop-motion set: smooth matte clay with a subtle hand-pressed texture and soft rounded edges. The interior of a small half-cylinder hangar: curved festive-red walls (#c8322b) with cream (#f1e3c4) and gold (#d4a634) arched ribs, and a warm honey-wood plank floor. Soft warm light from two round hanging lamps, cool winter daylight from one small side window, gentle soft shadows. Camera at standing eye height, centred, looking straight at the back wall; wide 16:9 frame. Keep the middle third of the frame calm and empty: a plain, softly lit back wall and clear floor, with all equipment along the left and right sides and the edges. Chunky toy proportions, nothing thin. No people, no animals, no reindeer, no text, no letters, no numbers, no logos, no writing on screens, no realism, no glossy plastic, no metal shine. On the right wall, a long cream clay paper scroll unrolls from a fat roll down to the floor, covered in small brown squiggles and no letters. On the left, stacks of wrapped clay gift boxes in red, green and gold with fat ribbons. A short clay conveyor belt with a few presents runs along the right wall."
+    },
+    {
+      "station": "stealth",
+      "source": "references/stealth.jpeg",
+      "bytes": 2380364,
+      "width": 2752,
+      "height": 1536,
+      "format": "jpeg",
+      "sha256": "9127e643bccebdf40c40c070da74b654fb26f21458274391a3136f53d4484cd4",
+      "file_modified_local": "2026-11-20 12:56:37",
+      "prompt": "Handmade clay (plasticine) diorama photographed like a stop-motion set: smooth matte clay with a subtle hand-pressed texture and soft rounded edges. The interior of a small half-cylinder hangar: curved festive-red walls (#c8322b) with cream (#f1e3c4) and gold (#d4a634) arched ribs, and a warm honey-wood plank floor. Soft warm light from two round hanging lamps, cool winter daylight from one small side window, gentle soft shadows. Camera at standing eye height, centred, looking straight at the back wall; wide 16:9 frame. Keep the middle third of the frame calm and empty: a plain, softly lit back wall and clear floor, with all equipment along the left and right sides and the edges. Chunky toy proportions, nothing thin. No people, no animals, no reindeer, no text, no letters, no numbers, no logos, no writing on screens, no realism, no glossy plastic, no metal shine. On the left, a large rounded clay machine half covered by a draped silver-grey shimmering clay cloth with a few sparkles. On the right, three small round clay mirrors on stands and a chunky clay lamp casting one soft beam of light across the floor edge. Light slightly dimmer and cooler than the other hangars."
+    },
+    {
+      "station": "route",
+      "source": "references/route.jpeg",
+      "bytes": 2539377,
+      "width": 2752,
+      "height": 1536,
+      "format": "jpeg",
+      "sha256": "7cec014db44cd8d5cf98d6e1443721158eda82e50b23b077bae94e6d96d0165c",
+      "file_modified_local": "2026-11-20 12:57:36",
+      "prompt": "Handmade clay (plasticine) diorama photographed like a stop-motion set: smooth matte clay with a subtle hand-pressed texture and soft rounded edges. The interior of a small half-cylinder hangar: curved festive-red walls (#c8322b) with cream (#f1e3c4) and gold (#d4a634) arched ribs, and a warm honey-wood plank floor. Soft warm light from two round hanging lamps, cool winter daylight from one small side window, gentle soft shadows. Camera at standing eye height, centred, looking straight at the back wall; wide 16:9 frame. Keep the middle third of the frame calm and empty: a plain, softly lit back wall and clear floor, with all equipment along the left and right sides and the edges. Chunky toy proportions, nothing thin. No people, no animals, no reindeer, no text, no letters, no numbers, no logos, no writing on screens, no realism, no glossy plastic, no metal shine. On the left, a desk globe with a blue ocean, green continents and a tan clay stand, and next to it a barrel of rolled clay maps. On the right, a low map table holding tiny clay houses with snowy roofs, joined by a dotted clay path, with a few round map pins."
+    },
+    {
+      "station": "filter",
+      "source": "references/filter.jpeg",
+      "bytes": 2213647,
+      "width": 2752,
+      "height": 1536,
+      "format": "jpeg",
+      "sha256": "7bb151a8a5b4811573493e8448332f5e50c61649b3328339d3f243526c35729b",
+      "file_modified_local": "2026-11-20 12:59:25",
+      "prompt": "Handmade clay (plasticine) diorama photographed like a stop-motion set: smooth matte clay with a subtle hand-pressed texture and soft rounded edges. The interior of a small half-cylinder hangar: curved festive-red walls (#c8322b) with cream (#f1e3c4) and gold (#d4a634) arched ribs, and a warm honey-wood plank floor. Soft warm light from two round hanging lamps, cool winter daylight from one small side window, gentle soft shadows. Camera at standing eye height, centred, looking straight at the back wall; wide 16:9 frame. Keep the middle third of the frame calm and empty: a plain, softly lit back wall and clear floor, with all equipment along the left and right sides and the edges. Chunky toy proportions, nothing thin. No people, no animals, no reindeer, no text, no letters, no numbers, no logos, no writing on screens, no realism, no glossy plastic, no metal shine. On the left, a sorting machine: a warm grey clay cabinet with a red label plate (no writing), raised vent ribs and a dark plinth, with two clay chutes feeding a green tray and a red tray. On the right, neat stacks of small cream clay envelopes and a basket of more envelopes."
+    },
+    {
+      "station": "weather",
+      "source": "references/weather.jpeg",
+      "bytes": 2380482,
+      "width": 2752,
+      "height": 1536,
+      "format": "jpeg",
+      "sha256": "594fb541b657376e4d74d62a6e97b9b4e54daf6d36c9f3861592e85b6b54b02a",
+      "file_modified_local": "2026-11-20 13:00:32",
+      "prompt": "Handmade clay (plasticine) diorama photographed like a stop-motion set: smooth matte clay with a subtle hand-pressed texture and soft rounded edges. The interior of a small half-cylinder hangar: curved festive-red walls (#c8322b) with cream (#f1e3c4) and gold (#d4a634) arched ribs, and a warm honey-wood plank floor. Soft warm light from two round hanging lamps, cool winter daylight from one small side window, gentle soft shadows. Camera at standing eye height, centred, looking straight at the back wall; wide 16:9 frame. Keep the middle third of the frame calm and empty: a plain, softly lit back wall and clear floor, with all equipment along the left and right sides and the edges. Chunky toy proportions, nothing thin. No people, no animals, no reindeer, no text, no letters, no numbers, no logos, no writing on screens, no realism, no glossy plastic, no metal shine. On the left, a glass dome on a gold base with a tiny clay snow cloud inside. On the right, two tall copper-coloured clay coils with softly glowing tips. Chunky clay batteries on a shelf are joined by fat cables, and clay snowflake decorations hang on the walls."
+    },
+    {
+      "station": "comms",
+      "source": "references/comms.jpeg",
+      "bytes": 2334762,
+      "width": 2752,
+      "height": 1536,
+      "format": "jpeg",
+      "sha256": "8b621206ddf1625b6ad814cf172f22c2008b31dffed50b7a62bdd52c02628e36",
+      "file_modified_local": "2026-11-20 13:01:27",
+      "prompt": "Handmade clay (plasticine) diorama photographed like a stop-motion set: smooth matte clay with a subtle hand-pressed texture and soft rounded edges. The interior of a small half-cylinder hangar: curved festive-red walls (#c8322b) with cream (#f1e3c4) and gold (#d4a634) arched ribs, and a warm honey-wood plank floor. Soft warm light from two round hanging lamps, cool winter daylight from one small side window, gentle soft shadows. Camera at standing eye height, centred, looking straight at the back wall; wide 16:9 frame. Keep the middle third of the frame calm and empty: a plain, softly lit back wall and clear floor, with all equipment along the left and right sides and the edges. Chunky toy proportions, nothing thin. No people, no animals, no reindeer, no text, no letters, no numbers, no logos, no writing on screens, no realism, no glossy plastic, no metal shine. On the right, a radio desk with big round clay knobs, chunky headphones, a microphone on a stand and a small model satellite dish. On the left, a wall panel with four big round clay buttons, each with a raised symbol (a star, a bell, a tree, a snowflake), and a row of small coloured indicator lamps."
+    },
+    {
+      "station": "navigation",
+      "source": "references/navigation.jpeg",
+      "bytes": 2275803,
+      "width": 2752,
+      "height": 1536,
+      "format": "jpeg",
+      "sha256": "d3f062caffa0585d932dbc33c7c8779ad5762026773b96be8cb57f7b88b8ef00",
+      "file_modified_local": "2026-11-20 13:02:27",
+      "prompt": "Handmade clay (plasticine) diorama photographed like a stop-motion set: smooth matte clay with a subtle hand-pressed texture and soft rounded edges. The interior of a small half-cylinder hangar: curved festive-red walls (#c8322b) with cream (#f1e3c4) and gold (#d4a634) arched ribs, and a warm honey-wood plank floor. Soft warm light from two round hanging lamps, cool winter daylight from one small side window, gentle soft shadows. Camera at standing eye height, centred, looking straight at the back wall; wide 16:9 frame. Keep the middle third of the frame calm and empty: a plain, softly lit back wall and clear floor, with all equipment along the left and right sides and the edges. Chunky toy proportions, nothing thin. No people, no animals, no reindeer, no text, no letters, no numbers, no logos, no writing on screens, no realism, no glossy plastic, no metal shine. On the left, a navigation console with a chunky clay steering wheel and a tray of arrow-shaped clay command blocks. On the right, a model lattice beacon tower in dark red clay with a glowing red teardrop lamp on top. A low grid-patterned clay floor mat lies near the right edge, and a few star shapes (no writing) hang on the side wall."
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "asset": "prop-filter",
+  "task": "T-056",
+  "plan": "Meshy Pro",
+  "date": "2026-11-19",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (sharp)",
+      "input": "references/world.jpeg (2400x1792), filter hangar roof prop (control box)",
+      "region": "124x105+398+895 (x 398-522, y 895-1000)",
+      "output": "prop-crop.png",
+      "approved_by_owner": true,
+      "consumed_credits": 0
+    },
+    {
+      "stage": "isolated crop (not sent)",
+      "resource": "local",
+      "output": "input-512.png",
+      "note": "isolated crop (polygon mask) made as a direct image-to-3d input but not sent to Meshy, because the owner chose image-to-image; replaced by the reference image stage below",
+      "approved_by_owner": false,
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1f4c2-e20e-71e0-8a8b-03fdb82aa33f",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "prop-crop.png (design) + hangar-shell/image_0.png (approved clay style anchor: material, light, background)",
+      "prompt": "A single handmade clay (plasticine) toy electrical control box, in exactly the same smooth matte clay material, subtle hand-pressed texture, soft studio light from the upper left and plain warm cream background as the second reference, with a gentle soft shadow. The first reference shows the design only. A chunky upright cabinet of warm light grey clay with softly rounded top edges, standing on a slightly wider dark charcoal clay plinth; on its front face a small red clay label plate and a few raised horizontal clay vent ribs below it; on its side face a small round red clay button and two small round dials. Chunky toy proportions, about as tall as it is long. Three-quarter view from above so the top, front and one side are visible. Single object, whole and centred, nothing cropped. Only this one object: no hangar, no roof, no snow, no pipes, no cables, no thin parts, no realism, no metal shine, no text, no logos, no busy background, no other objects.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12,
+      "consumed_credits_source": "task consumed_credits; matches balance difference (735 before, 723 after)"
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1f4c4-8198-7460-a6d0-ffa4635f2554",
+      "parent_task_id": "01a1f4c2-e20e-71e0-8a8b-03fdb82aa33f",
+      "flags": "--input-task-id 01a1f4c2-e20e-71e0-8a8b-03fdb82aa33f --model-type smart-topology --ai-model meshy-t2 --target-polycount 3000 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "prop-filter.glb",
+      "preview": "preview-01a1f4c4-8198-7460-a6d0-ffa4635f2554.png",
+      "views": "views.png",
+      "face_count": 3086,
+      "face_limit": 5000,
+      "face_check": "pass",
+      "note": "one closed box; details mirrored onto the hidden faces: label plate and vents on both short ends, button and two dials on both long sides",
+      "approved_by_owner": true,
+      "owner_note": "Approved 2026-11-19 as is, with the mirrored label, vents, button and dials",
+      "consumed_credits": 15,
+      "consumed_credits_source": "task consumed_credits; matches balance difference (723 before, 708 after)"
+    }
+  ],
+  "total_consumed_credits": 27
+}

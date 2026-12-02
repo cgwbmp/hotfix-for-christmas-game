@@ -1,9 +1,10 @@
 import { expect, test } from './fixtures';
+import { pressIntro } from './helpers/game';
 import { doors, walkTo } from './helpers/walk';
 
 test('walk to the engine hangar with the keyboard and enter it', async ({ page }) => {
   await page.goto('/');
-  await page.waitForFunction(() => window.__game?.sceneReady());
+  await pressIntro(page);
   await page.evaluate(() => window.__game!.dispatch({ type: 'coldOpenDone' }));
   const d = await doors(page);
   await expect(page.getByTestId('enter-button')).toHaveCount(0);
@@ -16,7 +17,7 @@ test('walk to the engine hangar with the keyboard and enter it', async ({ page }
 
 test('navigation cannot be entered before the other eight', async ({ page }) => {
   await page.goto('/');
-  await page.waitForFunction(() => window.__game?.sceneReady());
+  await pressIntro(page);
   await page.evaluate(() => window.__game!.dispatch({ type: 'coldOpenDone' }));
   const d = await doors(page);
   await page.evaluate(({ x, z }) => window.__game!.teleport(x, z), d.navigation!);
@@ -28,7 +29,7 @@ test('Enter at a door works after using the phone, and a held Enter does not clo
   page,
 }) => {
   await page.goto('/');
-  await page.waitForFunction(() => window.__game?.sceneReady());
+  await pressIntro(page);
   await page.evaluate(() => window.__game!.dispatch({ type: 'coldOpenDone' }));
   await page.getByTestId('phone-icon').click();
   await page.getByTestId('phone-close').click();

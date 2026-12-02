@@ -37,7 +37,7 @@ export default tseslint.config(
         },
         {
           selector:
-            'JSXAttribute[name.name=/^(aria-label|aria-description|title|alt|placeholder|label)$/] > Literal',
+            'JSXAttribute[name.name=/^(aria-label|aria-description|title|alt|placeholder|label)$/] > Literal[value=/\\S/]',
           message: 'Text attributes must use an i18n key (t()).',
         },
       ],

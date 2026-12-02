@@ -1,0 +1,48 @@
+{
+  "asset": "sleigh",
+  "task": "T-055",
+  "plan": "Meshy Pro",
+  "date": "2026-11-19",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (sharp)",
+      "input": "references/world.jpeg (2400x1792), Santa's sleigh, top left",
+      "region": "275x255+145+175 (x 145-420, y 175-430)",
+      "output": "sleigh-crop.png",
+      "note": "whole empty sleigh with both runners and curls; parts of neighbouring trees and snow in the corners. The reference seat cushion is brown; the prompt asks for a red seat per the owner brief",
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1f416-8419-74b3-8fd6-5c64c23cd958",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "sleigh-crop.png (design) + hangar-shell/image_0.png (approved clay style anchor: material, light, background)",
+      "prompt": "Handmade clay (plasticine) toy figure of Santa's sleigh, the same sleigh design as in the first image, in the same smooth matte clay material, soft studio light and plain warm cream background as the second image. The second image supplies only material, light and background: do not include the hangar from the second image. Smooth matte clay, soft chunky rounded shapes, subtle hand-pressed texture, warm festive palette of red, evergreen, cream and gold. A chunky rounded clay sleigh with a festive red body (#c8322b, darker #9e2420 in the shadows and inner sides), a thick gold (#d4a634) trim along the rim, gold curled runners made of fat rounded clay rolls that curl up at the front, and a padded red seat cushion (red, not brown). The sleigh is empty: nobody in it, no sack, no gifts, no reindeer, no reins. Runners and curls are thick soft rolls, nothing thin, no spindly struts; the runners join the body with short thick rounded posts. The gold is soft satin clay, not chrome. Single object, whole and centred, nothing cropped, three-quarter front view from slightly above, on a plain warm cream background, soft even studio light from the upper left, gentle soft shadow. Only this one sleigh: no ground tile, no snow, no trees, no people, no reindeer, no other objects, no text, no letters, no logos, no realism, no glossy plastic, no metal shine, no busy background.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1f418-08fc-7710-af66-f53828b90a67",
+      "parent_task_id": "01a1f416-8419-74b3-8fd6-5c64c23cd958",
+      "flags": "--input-task-id 01a1f416-8419-74b3-8fd6-5c64c23cd958 --model-type smart-topology --ai-model meshy-t2 --target-polycount 4500 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "sleigh.glb",
+      "preview": "preview-01a1f418-08fc-7710-af66-f53828b90a67.png",
+      "views": "views.png",
+      "face_count": 4727,
+      "face_limit": 8000,
+      "face_check": "pass",
+      "consumed_credits": 15,
+      "approved_by_owner": true
+    }
+  ],
+  "total_consumed_credits": 27
+}

@@ -1,0 +1,59 @@
+{
+  "asset": "santa",
+  "task": "T-053",
+  "plan": "Meshy Pro",
+  "date": "2026-11-19",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "tool": "ImageMagick (local)",
+      "source": "references/characters.jpeg",
+      "command": "magick references/characters.jpeg -crop 1280x1306+900+230 +repage santa-crop.png",
+      "region": "x 900-2180, y 230-1536 (middle figure, with parts of Mary at the left and Pip at the right)",
+      "output": "santa-crop.png",
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1f31b-339c-7425-8d7f-f5fd37eaaca6",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "santa-crop.png",
+      "prompt": "Handmade clay (plasticine) toy figure of Santa Claus, the middle character in the reference image. Keep this exact character, face, outfit, colours, proportions and clay look: red suit with cream fur trim, big chunky cream beard and moustache, rosy cheeks, red hat with cream trim and a cream pompom, dark brown belt with a gold buckle, brown mittens, black boots. Smooth matte clay, soft chunky rounded shapes, subtle hand-pressed texture, warm festive palette of red, cream and gold. Show him alone, whole and centred, nothing cropped, front view facing the camera, standing in a symmetric T-pose with both arms straight out to the sides at shoulder height, legs slightly apart. Both mittens complete and identical, palms facing down, each mitten with a clearly separate chunky rounded clay thumb pointing forward toward the viewer. Remove every part of the other figures: no woman's red sleeve or hand at the left, no bag, no elf ear, elf hand or elf sleeve at the right. One solid toy figure suitable for 3D: beard and fur trim as chunky rounded clay masses, nothing thin. Plain warm cream background, soft even studio light from the upper left, gentle soft shadow. No realism, no photographic skin, no glossy plastic, no metal shine except a soft satin on the gold buckle, no thin parts, no fine hair strands, no text, no logos, no busy background, no other objects, no other characters.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1f31e-fc89-7189-a45c-391a801d3779",
+      "parent_task_id": "01a1f31b-339c-7425-8d7f-f5fd37eaaca6",
+      "flags": "--input-task-id 01a1f31b-339c-7425-8d7f-f5fd37eaaca6 --model-type smart-topology --target-polycount 7000 --texture-model meshy-n1 --pose-mode t-pose --target-formats glb",
+      "geometry_model": "meshy-t2.5 (smart-topology default)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "santa.glb",
+      "face_count": 7371,
+      "face_limit": 8000,
+      "approved_by_owner": true,
+      "consumed_credits": 15
+    },
+    {
+      "stage": "rigging",
+      "resource": "rigging",
+      "task_id": "01a1f321-d506-744e-b7f5-431ff69a3c99",
+      "parent_task_id": "01a1f31e-fc89-7189-a45c-391a801d3779",
+      "flags": "--input-task-id 01a1f31e-fc89-7189-a45c-391a801d3779 --height-meters 1.75",
+      "outputs": {
+        "santa-rigged.glb": "result.rigged_character_glb_url"
+      },
+      "skipped": "bundled walking/running clips and FBX (walks are hand-written pose data, ADR 0006)",
+      "face_count": 7371,
+      "joints": 24,
+      "consumed_credits": 5
+    }
+  ],
+  "total_consumed_credits": 32
+}

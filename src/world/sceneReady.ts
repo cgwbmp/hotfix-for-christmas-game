@@ -1,7 +1,10 @@
 let ready = false;
 const listeners = new Set<() => void>();
 
-/** Called on the first frame Mary's controller runs (the forest is on screen). */
+/**
+ * Called once every model has loaded and every shader the forest needs has compiled
+ * (src/world/ShaderWarmup.tsx, ADR 0027): the forest is drawn and nothing is left to compile.
+ */
 export function markSceneReady(): void {
   if (ready) return;
   ready = true;

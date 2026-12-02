@@ -1,0 +1,36 @@
+{
+  "asset": "reindeer-base",
+  "task": "T-051",
+  "plan": "Meshy Pro",
+  "date": "2026-11-18",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1ef88-bac3-7663-89a7-eec6dbcb74e1",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "references/characters.jpeg (style anchor only)",
+      "prompt": "In exactly the same handmade clay (plasticine) toy style, smooth matte clay material, subtle hand-pressed texture, soft warm studio lighting from the upper left and plain warm cream background as the reference image, make a single cute chunky clay reindeer standing on all four legs, three-quarter front view facing left, whole body visible and centred, nothing cropped, with a gentle soft shadow under it. Round barrel body, four stubby thick legs clearly separated from each other with dark brown hooves, warm brown clay (#9b6a43) with a cream belly and a cream muzzle, short fluffy cream tail, big friendly painted eyes, small dark brown nose (not red, not glowing). Small rounded ears. Short antlers made of fat rounded clay rolls with two or three thick stubby tines each, nothing thin. Toy proportions: head about one third of body length. The reindeer wears nothing: no harness, no collar, no bell, no saddle, no reins, no accessories. Only the reindeer: none of the people from the reference, no text, no logos, no other objects, no realism, no fur strands, no glossy plastic, no metal shine, no thin parts, no busy background.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1ef8a-bc07-76c5-b336-38b6fde2706a",
+      "parent_task_id": "01a1ef88-bac3-7663-89a7-eec6dbcb74e1",
+      "flags": "--input-task-id 01a1ef88-bac3-7663-89a7-eec6dbcb74e1 --model-type smart-topology --ai-model meshy-t2 --target-polycount 6500 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "reindeer.glb",
+      "preview": "preview-01a1ef8a-bc07-76c5-b336-38b6fde2706a.png",
+      "face_count": 6844,
+      "face_limit": 8000,
+      "consumed_credits": 15
+    }
+  ],
+  "total_consumed_credits": 27
+}

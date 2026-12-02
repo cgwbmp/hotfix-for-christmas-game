@@ -8,3 +8,33 @@ playwright-report
 blob-report
 *.tsbuildinfo
 .DS_Store
+
+# Meshy CLI sidecars carry signed URLs (docs/art/bible.md, Provenance)
+assets-src/**/*_meta.json
+assets-src/**/meta.json
+tools/spike-t051/.vite-cache
+
+# Raw Meshy output stays local; the owner backs it up privately (ADR 0008). Commit only the
+# provenance files and the T-051 spike evidence (docs/art/spike.md links to it).
+assets-src/meshy/**
+!assets-src/meshy/**/
+!assets-src/meshy/**/*.provenance.json
+!assets-src/meshy/spike/*.png
+
+# Raw puzzle backdrops from the owner (ADR 0014): `pnpm backdrops` encodes them and pins their sha256.
+references/engine.jpeg
+references/stabilizers.jpeg
+references/gift-list.jpeg
+references/stealth.jpeg
+references/route.jpeg
+references/filter.jpeg
+references/weather.jpeg
+references/comms.jpeg
+references/navigation.jpeg
+
+# Screenshots and stills under docs/art stay local (owner, 2026-12-01: about 200 MB). The docs there
+# (bible, ASSETS, spike notes, T-058 prompts and provenance) are committed.
+docs/art/**/*.png
+docs/art/**/*.jpg
+docs/art/**/*.jpeg
+docs/art/**/*.webp

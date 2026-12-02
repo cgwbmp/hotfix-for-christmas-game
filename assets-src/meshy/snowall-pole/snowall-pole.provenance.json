@@ -1,0 +1,50 @@
+{
+  "asset": "snowall-pole",
+  "task": "T-055",
+  "plan": "Meshy Pro",
+  "date": "2026-11-19",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (sharp)",
+      "input": "docs/art/t053/closeup-santa-pip-mary-1280x720.png (1280x720), grey-box Snowall pole (no pole in references/world.jpeg)",
+      "region": "190x175+715+410 (x 715-905, y 410-585)",
+      "output": "snowall-pole-crop.png",
+      "note": "grey-box layout only: flat dark sign showing a smiley on a thin grey pole, no camera, ground path behind. The prompt uses it as a rough layout guide, removes the face, thickens the pole and adds the camera",
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1f41b-6e17-77cc-bfdd-bfd004c65e74",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "snowall-pole-crop.png (layout) + hangar-shell/image_0.png (approved clay style anchor: material, light, background)",
+      "prompt": "Handmade clay (plasticine) toy figure of a friendly smart-home sign post for Snowall, an overeager AI security system in a snowy forest. Use the first image only as a rough layout guide (a wide screen panel on top of a single pole) and remove the smiley face it shows; use the same smooth matte clay material, soft studio light and plain warm cream background as the second image. The second image supplies only material, light and background: do not include the hangar from the second image. Smooth matte clay, soft chunky rounded shapes, subtle hand-pressed texture. A short thick rounded clay pole in soft light grey, much thicker than in the first image, standing upright on a small round snow-cream (#f1e3c4) base. On top of the pole is a wide landscape screen panel with a thick rounded dark navy (#1d2b44) frame and a plain, completely blank, evenly dark screen: no face, no eyes, no smile, no text, no letters, no symbols, no icons, no reflections, because the face is drawn later in the game. A small chunky rounded security camera, cream with a round dark lens, sits on top of the screen panel. Everything fat and rounded: no thin brackets, no wires, no cables, no antennas. Single object, whole and centred, nothing cropped, front three-quarter view from slightly above, on a plain warm cream background, soft even studio light from the upper left, gentle soft shadow. Only this one sign post: no ground tile, no snow drifts, no trees, no people, no other objects, no text, no letters, no logos, no realism, no glossy plastic, no metal shine, no busy background.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1f41d-11b9-71df-95da-fce8101418b9",
+      "parent_task_id": "01a1f41b-6e17-77cc-bfdd-bfd004c65e74",
+      "flags": "--input-task-id 01a1f41b-6e17-77cc-bfdd-bfd004c65e74 --model-type smart-topology --ai-model meshy-t2 --target-polycount 1350 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "snowall-pole.glb",
+      "preview": "preview-01a1f41d-11b9-71df-95da-fce8101418b9.png",
+      "views": "views.png",
+      "face_count": 1415,
+      "face_limit": 8000,
+      "face_check": "pass",
+      "note": "the pole is a separate tapering cone that runs up inside the screen panel to y 0.26 and breaks through both recessed screen faces as a grey spike (y 0.10-0.25); fix locally by trimming the pole at the panel bottom",
+      "consumed_credits": 15,
+      "approved_by_owner": true,
+      "owner_note": "Approved 2026-11-19 with the pole trimmed below the panel in the asset pipeline (it pokes through the screen)."
+    }
+  ],
+  "total_consumed_credits": 27
+}

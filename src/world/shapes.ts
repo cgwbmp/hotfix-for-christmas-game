@@ -6,7 +6,6 @@ import {
   CylinderGeometry,
   MeshStandardMaterial,
   type MeshStandardMaterialParameters,
-  OctahedronGeometry,
   SphereGeometry,
   TorusGeometry,
   type BufferGeometry,
@@ -15,7 +14,10 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { HANGAR } from './layout';
 import { PALETTE } from './palette';
 
-/** Placeholder grey-box shapes (T-010). Final models replace them in T-053…T-056. */
+/**
+ * Grey-box shapes (T-010). Since T-053…T-056 they are the stand-ins shown while a model loads or if
+ * it fails, plus Nova (grey box until T-008), the harness ring and a few shadow stand-ins.
+ */
 
 function placed(g: BufferGeometry, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0): BufferGeometry {
   g.rotateX(rx);
@@ -81,13 +83,11 @@ export const reindeerHead = merge([
   ]),
 ]);
 
-/** Locked harness: a gold collar ring around the torso. */
-export const harness = placed(new TorusGeometry(0.4, 0.06, 6, 16), 0, 0.85, 0.15);
-
-/** Nova's star tips (gold), positioned at her antler tips. */
-export const starTips = merge(
-  [-1, 1].map((s) => placed(new OctahedronGeometry(0.1), s * 0.2, 1.97, 0.55)),
-);
+/**
+ * Locked harness: a gold collar ring around the torso. Code-drawn and kept by the owner (ADR 0010);
+ * T-057 rounded it into a fat clay roll (it was a faceted 6 × 16 ring).
+ */
+export const harness = placed(new TorusGeometry(0.4, 0.07, 8, 28), 0, 0.85, 0.15);
 
 export const treeFoliage = merge([
   placed(new ConeGeometry(1.5, 2.4, 9), 0, 2.0, 0),
@@ -114,19 +114,6 @@ export const pipHat = placed(new ConeGeometry(0.2, 0.45, 10), 0, 1.0, 0, -0.25);
 export const santaBody = placed(new CapsuleGeometry(0.5, 0.5, 4, 12), 0, 0.95, 0);
 export const santaBeard = placed(new SphereGeometry(0.3, 12, 10), 0, 1.35, 0.32);
 export const santaArm = placed(new BoxGeometry(0.16, 0.6, 0.16), 0, 0.3, 0);
-
-export const plaqueBoard = new BoxGeometry(1.1, 1.1, 0.12);
-export const plaquePost = placed(new CylinderGeometry(0.05, 0.05, 0.9, 6), 0, -0.95, 0);
-/** Exclamation mark: bar and dot (shape, not colour, tells the state). */
-export const iconExclamation = merge([
-  placed(new BoxGeometry(0.16, 0.48, 0.06), 0, 0.12, 0.08),
-  placed(new BoxGeometry(0.16, 0.16, 0.06), 0, -0.28, 0.08),
-]);
-/** Check mark: two bars. */
-export const iconCheck = merge([
-  placed(new BoxGeometry(0.16, 0.34, 0.06), -0.17, -0.06, 0.08, 0, 0, 0.75),
-  placed(new BoxGeometry(0.16, 0.66, 0.06), 0.12, 0.04, 0.08, 0, 0, -0.62),
-]);
 
 export function standard(color: string, extra: MeshStandardMaterialParameters = {}) {
   return new MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...extra });

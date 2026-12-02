@@ -1,3 +1,4 @@
+import { playSfx } from '../audio/sfx';
 import { nearestDoor, sameTarget, type DoorTarget } from '../world/proximity';
 import { player } from '../world/player';
 import { gameStore } from './gameStore';
@@ -11,6 +12,12 @@ export function enterDoor(target: DoorTarget): void {
   const s = gameStore.getState();
   if (s.session.overlay || s.session.phoneOpen) return;
   if (!sameTarget(nearestDoor(player, s.progress.solved, s.flow), target)) return;
-  if (target.kind === 'station') s.setOverlay({ kind: 'puzzle', station: target.id });
-  else s.setOverlay({ kind: 'approve' });
+  // A hangar's big door, or the creak of Santa's office door.
+  if (target.kind === 'station') {
+    playSfx('enter');
+    s.setOverlay({ kind: 'puzzle', station: target.id });
+  } else {
+    playSfx('door');
+    s.setOverlay({ kind: 'approve' });
+  }
 }

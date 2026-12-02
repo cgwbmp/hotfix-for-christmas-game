@@ -1,0 +1,68 @@
+{
+  "asset": "mary",
+  "task": "T-051",
+  "plan": "Meshy Pro",
+  "date": "2026-11-18",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "tool": "ImageMagick (local)",
+      "source": "references/characters.jpeg",
+      "command": "magick references/characters.jpeg -crop 970x1290+20+160 +repage mary-crop.png",
+      "output": "mary-crop.png",
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1ef6e-1a52-713a-9313-d8b40e2945d8",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "mary-crop.png",
+      "prompt_summary": "Bible prompt template: keep the exact character, outfit, colours and clay look; Mary alone, whole, centred, symmetric T-pose, both hands complete and identical, remove Santa's mitten; one solid figure, no thin hair strands, chunky glasses rims; plain warm cream background, soft studio light from the upper left; bible negative cues.",
+      "output": "image_0.png",
+      "consumed_credits": 12
+    },
+    {
+      "stage": "reference image edit (thumbs)",
+      "resource": "image-to-image",
+      "task_id": "01a1ef7c-a1fb-70ee-9de3-11ef3d8732e4",
+      "parent_task_id": "01a1ef6e-1a52-713a-9313-d8b40e2945d8",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "prompt": "Keep everything in the image exactly the same: the same clay character, face, outfit, bag, pose, colours, proportions, clay look, cream background, lighting and framing. Change only the hands: give each hand a clearly separate chunky rounded clay thumb, plus the four fingers pressed together, palms facing down, thumbs pointing forward toward the viewer and slightly up. Both hands identical and symmetric. If it changes nothing else, make the glasses rims a bit thicker and rounder, like chunky clay rolls. No other changes, no text, no other objects.",
+      "output": "image_1.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1ef80-33ff-710a-bab7-d7f0ab6f7430",
+      "parent_task_id": "01a1ef7c-a1fb-70ee-9de3-11ef3d8732e4",
+      "flags": "--input-task-id 01a1ef7c-a1fb-70ee-9de3-11ef3d8732e4 --model-type smart-topology --target-polycount 7500 --texture-model meshy-n1 --pose-mode t-pose --target-formats glb",
+      "geometry_model": "meshy-t2.5 (smart-topology default)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "mary.glb",
+      "face_count": 7789,
+      "face_limit": 8000,
+      "consumed_credits": 15
+    },
+    {
+      "stage": "rigging",
+      "resource": "rigging",
+      "task_id": "01a1ef86-3670-705c-8a21-053664a5d569",
+      "parent_task_id": "01a1ef80-33ff-710a-bab7-d7f0ab6f7430",
+      "flags": "--input-task-id 01a1ef80-33ff-710a-bab7-d7f0ab6f7430 --height-meters 1.6",
+      "outputs": {
+        "mary-rigged.glb": "result.rigged_character_glb_url",
+        "mary-walk.glb": "result.basic_animations.walking_glb_url (bundled, free)"
+      },
+      "face_count": 7789,
+      "joints": 24,
+      "consumed_credits": 5
+    }
+  ],
+  "total_consumed_credits": 44
+}

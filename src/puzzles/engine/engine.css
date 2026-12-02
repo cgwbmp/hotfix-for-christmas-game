@@ -13,6 +13,33 @@
   display: block;
 }
 
+/* T-059: clay battery and engine body, with the engine's fan as vector on top. */
+.edge-piece {
+  position: relative;
+}
+
+.edge-piece > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* A clay slab under each wire tile; the wire stays a crisp vector line on top of it. */
+.engine-grid .tile-button,
+.engine-loop-tile {
+  position: relative;
+}
+
+.engine-grid .tile-button > .clay {
+  position: absolute;
+  inset: 0;
+}
+
+.engine-grid .tile-button > svg {
+  position: relative;
+}
+
 .wire-flow {
   animation: wire-flow 0.9s linear infinite;
 }
@@ -39,6 +66,17 @@
   border: 2px solid #c9b994;
   border-radius: 12px;
   background: #fffaf0;
+}
+
+.engine-loop-tile > .clay {
+  position: absolute;
+  inset: 0;
+}
+
+/* Only the wire turns: the clay slab under it keeps its light from the upper left. */
+.engine-loop-wire {
+  position: absolute;
+  inset: 0;
   animation: loop-turn 4s steps(1) infinite;
 }
 

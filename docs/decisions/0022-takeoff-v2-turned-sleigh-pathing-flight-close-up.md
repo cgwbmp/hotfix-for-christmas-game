@@ -1,0 +1,85 @@
+# ADR 0022: Takeoff v2: the sleigh turned 180°, walks on the walk grid, the flight to the right and the close-up on Santa
+
+Status: accepted (owner, 2026-12-01). The owner accepted the reindeer turning on the spot, Santa boarding from the far side and `START` at (−20, −8), and asked for the ending to be over the forest with a soft drop shadow (both done below). Stills and the top-down plot are in `docs/art/takeoff-v2/`.
+
+## Context
+
+The owner's request (2026-12-01, verbatim): "lets improve the win animation / turn sleigh 180, so all animation also / make sure deers and santa not collision (go trough) with any object on the way to sleigh / santa in slaigh movo to right and finish zoomming on him in the sky".
+
+Before this task:
+- `SLEIGH.rot` was −π/4. Its front, the model's −x with the runner curls (ADR 0011), faced north-west into the tree ring. The harness rows stood among the ring trees, and a 16-tree lane was hidden for them (ADR 0016, ADR 0020).
+- The reindeer trots were routed by T-090 at 0.7 m clearance from the set pieces, but not from the other reindeer's spots. They went to a gate beside the sleigh, and the last leg ran out to the slot in the ring, unchecked. Santa walked two hand-placed straight legs.
+- The flight was a fixed vector: 6 m along −x, 5.5 m along −z and 13 m up. The camera ended on a wide shot over the tree ring.
+
+## Decisions
+
+| Decision | Choice | Why |
+|---|---|---|
+| Heading | `SLEIGH.rot` = 3π/4 (−π/4 + π). The front now faces (0.71, 0.71): south-east, into the clearing. `harnessSlot`, Santa's facing aboard (`SLEIGH.rot − π/2`) and the start of the flight are all derived from it. | Owner's request. Everything that hangs off the heading turns with it. A box turned by π is the same box, so the sleigh's collider and the play layout are unchanged. |
+| Harness slots | Rows from 3 m ahead, pairs ±0.7 m. Since the update below, the rows are 2.3 m apart (`HARNESS_ROW`) and the lead is 12.2 m ahead; they were 1.3 m apart with the lead at 9.5 m. All nine stand inside the clearing, 1.40–3.08 m from the nearest collider (slots 0 and 1 are nearest, to the sleigh). The test uses a 1.0 m radius against the set and the reindeer spots, so **no adjustment was needed**. | Tested ("faces into the clearing, its harness slots on free ground"). |
+| Mary's start | `START` moves from (−16, −8.5) to (−20, −8), beside the sleigh on its camera side, facing 0.6 as before. | The old start lay among the harness rows, 0.54 m from slot 3. A takeoff resumed after a reload starts with Mary at `START`, so the reindeer would have trotted through her. The new start keeps at least 2.65 m from every reindeer and 4.8 m from Santa (tested). The cold-open close-up still frames her with the sleigh beside her (`cold-open-close-up-new-start-1280x720.png`, framing test unchanged). |
+| Radii | **Reindeer:** a 1.0 m circle (`REINDEER_HALF.hd`, half its length) against every set piece and the other reindeer's spots, so its body clears them whichever way it faces.<br>**Reindeer to reindeer:** centres at least 1.0 m apart (`REINDEER_GAP`, a body's width). The approved harness rows (1.3 m) and pairs (1.4 m) keep this, in flight too.<br>**Santa:** a 0.5 m circle against the set and all nine spots, and 1.5 m (`SANTA_GAP`) from every reindeer while he is on foot. | The harness rows are nose to tail. A full 2 m body length between reindeer would have meant re-spacing the approved formation, so the gap is the body's width. |
+| Path method | **Grid:** the existing walk grid (`buildGrid`, `shortestFrom`) over `SET_COLLIDERS` and `CLEARING`, at 0.5 m cells and a 0.05 m margin. The grid keeps paths inside the clearing, and so clear of the drifts and the ring trees.<br>**Per reindeer:** the other eight spots are masked out, along with the slots of the reindeer already in place. One search back from the slot then gives the walk from both possible first steps: out from its hangar's wall, or forward along it past the front corner. The shorter walk wins.<br>**Smoothing:** string-pulling. From each point, the path goes straight to the furthest point that stays clear, checked every 5 cm with the exact circle-vs-box test.<br>**Facing:** the chord from 0.35 m behind to 0.35 m ahead along the path, so a reindeer turns round corners rather than snapping. | One way to path, reused: `buildGrid` and `shortestFrom` are unchanged. The cost is noted under Consequences. |
+| Timing | Each reindeer trots for 4 s, setting off 0.35 s after the one before from 1 s, on the same ease as before. Its route lengths are 9.4–33.6 m (T-090: 18–41 m), so the trot is slower.<br>**Waits:** if a reindeer would come within the gap of an earlier reindeer, or of Santa, it waits in 0.05 s steps, as long as it can still be turned round in its slot by 8.8 s. Only filter (Cupid) waits, 0.7 s, because its short walk crossed Vixen's.<br>**Turning:** each reindeer arrives facing where it walked, then turns on the spot, the short way, over 0.5 s to face along the harness. All are in place by 8.3 s.<br>**Trot:** `reindeerWalked` still drives the stepped trot. | Reindeer that blended their facing while still walking were moving backwards over their last metre. The trot test still holds (trotting only between 1 and 9 s, for over 2 s). |
+| Santa | **0–3.5 s:** from the cabin door, 0.6 m out from the wall (it was 0.25 m), along the front to (15.6, −8.7), as before.<br>**After the cut, 3.5–7 s:** from (−12.5, −12.5), along the north edge behind the stabilizers hangar, to the sleigh's far side (`SLEIGH.centre + ACROSS × 1.8`).<br>**8 s:** he boards, as before.<br>Both legs come off the same planner. They are straight, because nothing stands in the way. | The old post-cut start, (−12.5, −6.4), now stood among the harness rows. The reindeer trot in from the south and east, so the north edge is clear of them, and he stays at least 2.96 m from every reindeer. The approved 3.5 s cut is kept. |
+| Flight | The team flies on as one train along a curve, each member at its harness offset, facing along the curve and keeping the gap (at least 1.40 m). The curve, data in `FLIGHT.turns`:<br>**1.** It runs straight along the heading to the lead's slot.<br>**2.** It turns left on a 7 m radius to the north-east (−50°) and flies 14 m.<br>**3.** It turns right on 8 m to +x, which is screen-right because the play camera looks north.<br>**Climb:** 15 m over 2.8 s from 9 s. The lead goes first, and each metre behind it lags 0.04 s.<br>**Distance:** 50 m in 6 s, speeding up, then slowing to a quarter of top speed.<br>**At 15 s:** the sleigh is at (20.3, 15, −16.4), over the north tree ring, and the lead is at (32.5, 15, −16.4), all heading +x.<br>`Sleigh.tsx` applies `pose.rotY`, so the sleigh turns with the curve. | The owner's "santa in slaigh movo to right", then (2026-12-01) the ending over the forest. The first ending was over the clearing, and the sleigh read as sitting on the gift-list hangar's roof. A search of end points showed that only Santa over the north ring (z ≤ −18 for the frame's ground) clears every building at both 16:9 and 844 × 390. Ending further right needed x ≥ 42, past the ring. Tests: the team is more than 6 m up over any hangar, the cabin or the pole; above the tallest pine plus 1 m outside 0.9 of the clearing; and at the end, heading +x, still moving right and more than 5 m above the tallest pine. |
+| Final shot | Camera keys stay data (`overTeam`, plus a new `onSanta` key). The camera follows the team up and round. From 12 s it pushes in on Santa: 15 m from him at 13 s, 8 m at 14.3 s and **6 m at 15 s**, aimed at the ground behind his chest, so he sits at the frame's centre.<br>**In the last frame:** Santa spans about 21 % of the frame's height, feet to hat, and the whole sleigh is in frame. Below him there is only forest (38 shown ring trees) and snow: no hangar, cabin or pole. | Tested at 16:9 and 844 × 390, with and without reduced motion:<br>• Santa's chest within 0.1 of the centre (0.45 in x with reduced motion);<br>• his height 0.3–0.9 of the NDC height;<br>• under 8 m from the camera;<br>• all of the sleigh in frame;<br>• more than 10 shown trees beneath him;<br>• no corner of a hangar (to 5 m), the cabin (roof overhang, to 4.5 m) or the pole anywhere in the frame. |
+| Lead in frame | The lead (Nova), the sleigh and Santa stay in frame from lift-off to 12.5 s, or to 14.25 s with reduced motion. After that only Santa and the sleigh are checked. | The push-in on Santa crops the lead, who flies 12.2 m ahead. The owner asked to finish on Santa, so the old "lead in frame to the end" rule now ends where the push-in starts. |
+| Reduced motion | `still` keys: the door and the team at the cut, then a wide shot of the climb at 9, 10.5, 11.5, 12.5 and 13.5 s (the team swings round fast), then a still close-up on Santa from 14.25 s (7 m, aimed at his pose at 14.65 s). Every one falls on a frame of the stepped clock. | The existing pattern. Over the last hold Santa stays within 0.45 of the centre in x (tested on every frame). |
+| Tree lane | `hidesTeam` samples from the cut to 15 s (it used to stop at 12 s). It counts a reindeer once it is within 12 m of the sleigh or airborne. It now hides **1 tree** (16 before), behind the sleigh's back. | The team now stands and flies over open ground, so few trees stand in front of it. The screen-space test (no shown tree covers the team) now runs from 6 to 15 s. |
+| Drop shadow | The owner's request (2026-12-01). In the air, a soft dark disc (the glow's round texture, tinted ink) lies on the ground where the sun (`SUN_POSITION`) throws the sleigh's shadow (`flightShadow`). It lies on the ground in the clearing, and on the crowns (4.5 m) over the tree ring. It grows from 3.5 m and fades as the sleigh climbs: it is 0 on the ground, about 0.2 at 15 m up. It moves on the stepped clock, and it is mounted only with the soft effects. | A depth cue for the climb, at 1 draw call and 2 triangles. **In the final close-up it hardly shows.** With the sun at −x, +z it falls right of Santa, behind the reindeer, and partly under crowns (see the stills). Making it show there would mean putting it where no sun would throw it. |
+| Height in flight | `poseGround` (`cutscene.ts`) gives the ground a pose stands on. On foot it is `groundHeight`, as before. Over the first metre up, it eases to `SNOW_HEIGHT`, the snow the sleigh stands on and flies from. `Santa.tsx` and `Reindeer.tsx` use it. | The new flight crosses the cream paths. Using the ground under them, Santa sank 0.18 m into his seat over the paths, and the reindeer bobbed. Tested: aboard, and from 1 m up, the ground is `SNOW_HEIGHT`. The sparkles still use the ground under them. |
+| Nameplates | The reindeer nameplates are hidden while the takeoff runs (`WorldLabels`, `hidden`). Their test ids stay in the DOM. | They hang over the empty spots. In the close-up, the gift-list plate floated over Santa's face. |
+
+## Consequences
+
+**Measured** (dev server, headless Chromium on SwiftShader, full quality pinned):
+
+- **Duration:** approve to flow `ended`, on the wall clock: 15,006, 15,010 and 15,017 ms over three runs with the first ending, and 15,012 ms with the ending over the forest. The ending card shows. `CUTSCENE_MS` is unchanged.
+- **Budgets** (`?perf`): the stills were taken on Playwright's fake clock in 100 ms steps. The rig's damping caps dt at 0.1 s, so it eases exactly as at any frame rate. The overlay updates every 0.5 s of frame time, and it was read at every step. That is every read over the run, not the usual highest of five at a spot.
+  - **Ending over the forest, whole run:** at most **86 draw calls and 561,915 triangles** at 1280 × 720 and at 844 × 390, and **92 and 632,469 with reduced motion** (its wide stills over the clearing). That leaves 17.5k triangles of headroom.
+  - **The final close-up:** the last read was 66 and 438,807 at both sizes. The highest read in the last 1.2 s was 76–77 and 508,596–512,765.
+  - **The drop shadow:** 1 draw call and 2 triangles while it shows.
+  - **The first ending,** for comparison: at most 85 and 554,419 at 1280 × 720, and 85 and 587,901 with reduced motion.
+  - **Before** (T-060): at most 72 and 524,449. The team now flies over the hangars.
+  - **Within budget** (150 / 650k).
+- **JS:** 432.9 KB gzip (431.2 before, +1.7 KB), budget 600.
+- **Clearances** (sampled every 1/48 s):
+  - A reindeer keeps at least 1.013 m from any set piece or other spot once it is clear of its own hangar.
+  - Santa keeps at least 0.60 m from the set and the spots, and at least 2.96 m from every reindeer.
+  - Reindeer centres stay at least 1.07 m apart on the ground and 1.40 m apart in flight.
+- **Phones:** not measured (T-061).
+
+**Other effects:**
+
+- **Load cost:** the walks are planned when `cutscene.ts` is imported, because `TAKEOFF_CAMERA` samples the poses. That happens on every page load. It took about 65 ms in Node, including the module's transform. It was **not timed in a browser or on a phone**, and the T-090 planner's cost was never measured, so there is no before figure (T-061, T-082).
+- **Mary at the door:** Santa now starts 0.6 m out from the cabin wall (it was 0.25 m), so he starts 0.8 m from the door point where the stills put Mary (it was 1.15 m). Their circles (0.5 and 0.45 m) touch for the first step. Her place depends on where the player pressed Enter, so she is not part of the walk planning.
+- **Resumed takeoff:** the claim that Mary stands at `START` comes from `player.ts`, which initialises her there. It was not observed in a reloaded takeoff (T-089).
+- **Forest dressing comment:** the drift comment in `forestDressing.ts` still mentions the old lane out (3.3–4.1 rad). The drifts lie outside the clearing, and the new walks stay inside it, so no change was needed.
+
+## Owner's answers (2026-12-01)
+
+1. **The close-up:** end over the forest, with only treetops below Santa, and add a soft drop shadow. Done above (Flight, Final shot, Drop shadow).
+2. **The reindeer turning on the spot in their slots:** accepted.
+3. **Santa boarding from the sleigh's far side:** accepted.
+4. **`START` at (−20, −8):** accepted.
+
+## Update (owner, 2026-12-01): more space between the reindeer
+
+- **The request** (verbatim): "add space between deers in front so they wont lick asses each others".
+- **The rows:** `HARNESS_ROW` is 2.3 m (it was 1.3). A body is 2.0 m long on the GLB, so 0.3 m now separates nose and tail. The pairs stay 1.4 m apart.
+- **The lead:** one row ahead of the last pair, 12.2 m ahead of the sleigh's centre (it was 9.5 m).
+- **The slots** stay on free ground, 1.40–3.08 m from the nearest collider. They are at (−17.37, −8.38) and (−16.38, −9.37), (−15.75, −6.76) and (−14.76, −7.75), (−14.12, −5.13) and (−13.13, −6.12), (−12.49, −3.51) and (−11.51, −4.49), and the lead at (−10.37, −2.37).
+- **The walks** were re-planned from the new slots and still pass their clearance tests. All reindeer arrive by 7.8 s and are turned round by 8.3 s.
+- **The flight** was retuned for the longer team: 50 m (it was 42), a 14 m north-east run (it was 12), and a 2.8 s climb at a 0.04 s/m lag (it was 3.5 s at 0.05). Its first turn starts at the lead's slot, which is now further out, so without these the team flew low over the route hangar and ended with the gift-list hangar in the frame.
+- **Reduced motion:** the wide stills at 10.5–13.5 s are re-aimed and pulled out (zoom 1.5–1.75) to hold the longer team. The close-up still aims at Santa's pose at 14.6 s.
+- **The close-up** is unchanged: 6 m from Santa, Santa centred and about 21 % of the frame's height, with only forest below him.
+- **Measured after the change** (SwiftShader, `?perf`, fake clock, every read):
+  - **Duration:** approve to `ended` took 15,006 ms on the wall clock.
+  - **Draw calls and triangles:** at most 86 and 561,915 at 1280 × 720, and 90 and 598,477 at 844 × 390. With reduced motion, **96 and 639,755**, because its wider stills show more of the clearing; that leaves 10k triangles of headroom.
+  - **The final close-up:** the last read was 66 and 438,807.
+- **Stills** re-taken: `takeoff-08s`, `10s` and `12s`, the final close-up at both sizes, and the reduced-motion close-up. `takeoff-14s` was removed rather than left showing the old spacing.
+
+**Update (owner, 2026-12-01):** the ring tree whose crown overlapped the sleigh (seed 28) is left out of the ring, as the cabin's six were. `TREE_FREE_FOOTPRINTS` in `layout.ts` now lists the cabin and the sleigh's turned footprint (±1.6 × ±0.826 m). That tree was the take-off lane's only skipped tree, so the lane is now empty; the framing test still checks that no tree hides the team.
+
+**Update (owner, 2026-12-01):** once the story has ended (flow `ended`), Santa, the reindeer, their nameplates and the sleigh are hidden: they have flown off. So the forest behind the final card, and the forest after it is closed or after a reload, is without them. Pip, Mary and the hangars stay. The sleigh is hidden too, beyond the owner's words, because an empty sleigh left behind would read as if they never left.

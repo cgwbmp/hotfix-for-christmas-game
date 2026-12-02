@@ -119,7 +119,7 @@ describe('save', () => {
 
   it('normalizes malformed fields', () => {
     const data = normalize({
-      progress: { solved: ['engine', 'rudolph', 'engine', 3], ended: 'yes' },
+      progress: { solved: ['engine', 'r*ph', 'engine', 3], ended: 'yes' },
       puzzles: { engine: { a: 1 }, nope: 1 },
       settings: { language: 'de', muted: true },
       chat: 'x',

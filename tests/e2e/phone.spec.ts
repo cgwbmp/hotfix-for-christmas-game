@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { startExploring } from './helpers/game';
+import { pressIntro, startExploring } from './helpers/game';
 
 test('phone: the open thread pauses walking; closing restores it', async ({ page }) => {
   await startExploring(page);
@@ -35,7 +35,7 @@ test('phone: at real chat speed every line of a solve gets its preview bubble, i
 }) => {
   test.setTimeout(90_000);
   await page.goto('/');
-  await page.waitForFunction(() => window.__game?.sceneReady());
+  await pressIntro(page);
   await page.evaluate(() => window.__game!.dispatch({ type: 'coldOpenDone' }));
   // Let the cold-open lines and their bubbles finish first.
   await page.waitForFunction(
@@ -69,7 +69,7 @@ test('phone: at real chat speed every line of a solve gets its preview bubble, i
 
 test('corner controls: language select and sound; the phone has neither', async ({ page }) => {
   await page.goto('/');
-  await page.waitForFunction(() => window.__game?.sceneReady());
+  await pressIntro(page);
   await page.evaluate(() => window.__game!.dispatch({ type: 'coldOpenDone' }));
   await page.getByTestId('lang-select').selectOption('ru');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');

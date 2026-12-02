@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { playSfx } from '../../audio/sfx';
 import type { TextKey } from '../../i18n/translate';
 import { useT } from '../../i18n/useT';
+import { Clay } from '../../ui/Clay';
 import type { PuzzleViewProps } from '../types';
 import {
   charge,
@@ -26,9 +27,38 @@ export function Plug({ c, size = 18 }: { c: Connector; size?: number }) {
   );
 }
 
+/** The battery's clay cell (T-059); also the source of its sprite. Plug, number and pips sit on it. */
+export function BatteryCellSvg() {
+  return (
+    <svg viewBox="0 0 160 110" aria-hidden="true">
+      <rect
+        x="6"
+        y="8"
+        width="136"
+        height="94"
+        rx="20"
+        fill="#b9e0a5"
+        stroke="#1d1d1f"
+        strokeWidth="5"
+      />
+      <rect
+        x="140"
+        y="38"
+        width="14"
+        height="34"
+        rx="5"
+        fill="#d4a634"
+        stroke="#1d1d1f"
+        strokeWidth="4"
+      />
+    </svg>
+  );
+}
+
 export function BatteryGlyph({ b }: { b: Battery }) {
   return (
     <span className="battery-glyph">
+      <Clay id="weather/battery" className="battery-clay" />
       <Plug c={b.connector} size={16} />
       <span className="battery-body">
         <strong>{b.value}</strong>
@@ -58,7 +88,7 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<WeatherState, 
       return;
     }
     dispatch({ type: 'place', battery: selected, line });
-    playSfx('place');
+    playSfx('snap');
     setSelected(null);
   };
 

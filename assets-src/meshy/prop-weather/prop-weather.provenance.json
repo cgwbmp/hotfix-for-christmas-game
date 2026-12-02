@@ -1,0 +1,47 @@
+{
+  "asset": "prop-weather",
+  "task": "T-056",
+  "plan": "Meshy Pro",
+  "date": "2026-11-19",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (sharp)",
+      "input": "references/world.jpeg (2400x1792), weather hangar roof prop (glass dome)",
+      "region": "180x160+880+1040 (x 880-1060, y 1040-1200)",
+      "output": "prop-crop.png",
+      "approved_by_owner": true,
+      "consumed_credits": 0
+    },
+    {
+      "stage": "cleanup",
+      "resource": "local (sharp)",
+      "input": "prop-crop.png",
+      "note": "kept only pixels inside the ellipse centre (81.5, 95.5), radii 66 x 53.5 (crop pixels) that are not shell red (red = r-g > 70 and r-b > 70 and g < 150); everything else flattened to #aab4bc; upscaled to 512 (lanczos) and padded with #aab4bc",
+      "output": "input-512.png",
+      "approved_by_owner": true,
+      "consumed_credits": 0
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1f4b5-ed7c-71f5-a139-61f929280d38",
+      "input": "input-512.png (local file)",
+      "flags": "--image-url input-512.png --model-type smart-topology --ai-model meshy-t2 --target-polycount 3000 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "prop-weather.glb",
+      "preview": "preview-01a1f4b5-ed7c-71f5-a139-61f929280d38.png",
+      "views": "views.png",
+      "face_count": 3302,
+      "face_limit": 5000,
+      "face_check": "pass",
+      "approved_by_owner": true,
+      "owner_note": "Approved 2026-11-19 for its shape only; the game replaces the speckled texture with a transparent glass material on the dome and gold on the lip",
+      "consumed_credits": 15,
+      "consumed_credits_source": "task consumed_credits; matches balance difference (750 before, 735 after)"
+    }
+  ],
+  "total_consumed_credits": 15
+}

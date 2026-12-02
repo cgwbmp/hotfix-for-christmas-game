@@ -1,0 +1,59 @@
+{
+  "asset": "pip",
+  "task": "T-053",
+  "plan": "Meshy Pro",
+  "date": "2026-11-19",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "tool": "ImageMagick (local)",
+      "source": "references/characters.jpeg",
+      "command": "magick references/characters.jpeg -crop 792x956+1960+580 +repage pip-crop.png && magick pip-crop.png -fill \"srgb(233,218,195)\" -draw \"rectangle 0,0 205,180\" pip-crop.png",
+      "region": "x 1960-2752, y 580-1536 (right figure); top-left corner 0,0-205,180 of the crop painted over in the background cream to remove Santa's brown mitten and fur cuff",
+      "output": "pip-crop.png",
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1f327-0b33-7622-ba5c-4b5edd94f951",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "pip-crop.png",
+      "prompt": "Handmade clay (plasticine) toy figure of Pip, a small junior Christmas elf, the character in the reference image. Keep this exact character, face, outfit, colours, proportions and clay look: green pointed hat with a curled tip, brown hair fringe under the hat brim, big pointed ears, rosy cheeks, round pink nose, small smile, green tunic with gold trim down the front and along the hem, red collar, dark brown belt with a square gold buckle, red-and-cream striped sleeves with gold rings at the shoulders, dark trousers, cream socks, curled green shoes with red jagged cuffs and one gold bell on each shoe tip. Smooth matte clay, soft chunky rounded shapes, subtle hand-pressed texture, warm festive palette of evergreen, red, cream and gold. Show him alone, whole and centred, with a clear margin around the hat tip, both hands and both shoes, nothing cropped, front view facing the camera, standing in a symmetric T-pose with both arms straight out to the sides at shoulder height, legs slightly apart. Both hands complete and identical, bare skin-coloured chunky mitten-like clay hands, palms facing down, fingers merged into one rounded mass, each hand with a clearly separate chunky rounded clay thumb pointing forward toward the viewer. Remove every part of any other figure: no brown mitten, no cream fur cuff, no other character hand at the upper left. One solid toy figure suitable for 3D: the hat tip, ears and shoe curls chunky and rounded, the bells as fat clay balls firmly attached to the shoes, nothing thin. Plain warm cream background, soft even studio light from the upper left, gentle soft shadow. No realism, no photographic skin, no glossy plastic, no metal shine except a soft satin on the gold trim, buckle and bells, no thin parts, no fine hair strands, no text, no logos, no busy background, no other objects, no other characters.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1f329-ed6e-77e1-97a5-0c6e6a4d63e5",
+      "parent_task_id": "01a1f327-0b33-7622-ba5c-4b5edd94f951",
+      "flags": "--input-task-id 01a1f327-0b33-7622-ba5c-4b5edd94f951 --model-type smart-topology --target-polycount 7000 --texture-model meshy-n1 --pose-mode t-pose --target-formats glb",
+      "geometry_model": "meshy-t2.5 (smart-topology default)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "pip.glb",
+      "face_count": 7269,
+      "face_limit": 8000,
+      "approved_by_owner": true,
+      "consumed_credits": 15
+    },
+    {
+      "stage": "rigging",
+      "resource": "rigging",
+      "task_id": "01a1f32d-5af0-74b7-b7e6-b834d0cd417d",
+      "parent_task_id": "01a1f329-ed6e-77e1-97a5-0c6e6a4d63e5",
+      "flags": "--input-task-id 01a1f329-ed6e-77e1-97a5-0c6e6a4d63e5 --height-meters 1.1",
+      "outputs": {
+        "pip-rigged.glb": "result.rigged_character_glb_url"
+      },
+      "skipped": "bundled walking/running clips and FBX (walks are hand-written pose data, ADR 0006)",
+      "face_count": 7269,
+      "joints": 24,
+      "consumed_credits": 5
+    }
+  ],
+  "total_consumed_credits": 32
+}

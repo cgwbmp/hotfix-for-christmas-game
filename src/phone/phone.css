@@ -33,13 +33,6 @@
   box-shadow: 0 4px 0 var(--ink);
 }
 
-.phone-icon:focus-visible,
-.phone-preview:focus-visible,
-.phone-close:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 2px;
-}
-
 /* A gentle wiggle, never a flash. */
 .phone-icon.buzz {
   animation: buzz 600ms steps(6) 1;
@@ -64,8 +57,28 @@
   }
 }
 
+/* The thread and a preview bubble pop out of the phone (T-062); a new unread count pops in. */
+.phone-thread,
+.phone-preview {
+  transform-origin: 100% 100%;
+  animation: pop-in 160ms cubic-bezier(0.3, 1.4, 0.6, 1) both;
+}
+
+.unread-badge {
+  animation: badge-pop 220ms cubic-bezier(0.3, 1.8, 0.6, 1) both;
+}
+
+@keyframes badge-pop {
+  from {
+    scale: 0.4;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .phone-icon.buzz {
+  .phone-icon.buzz,
+  .phone-thread,
+  .phone-preview,
+  .unread-badge {
     animation: none;
   }
 }
@@ -111,15 +124,32 @@
   font-size: 12px;
 }
 
+/* T-059: round clay portraits (src/phone/avatars.ts) on a light tint, ringed in the sender's colour. */
 .avatar {
+  box-sizing: border-box;
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--ink);
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 16px;
-  line-height: 1;
+  overflow: hidden;
+}
+
+.avatar > svg {
+  width: 72%;
+  height: 72%;
+}
+
+.avatar-fragment {
+  border-color: var(--ink);
+  background: #f3efe4;
+}
+
+.phone-preview .avatar {
+  width: 30px;
+  height: 30px;
 }
 
 .phone-thread {
@@ -140,11 +170,30 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  background: var(--ink);
+  background: var(--evergreen);
+  border-bottom: 3px solid var(--ink);
   color: #fff;
 }
 
-.phone-header > div:first-child {
+/* The group's faces, overlapping, as a messenger shows a group chat. */
+.chat-members-faces {
+  display: flex;
+  flex: none;
+}
+
+.chat-members-faces .avatar {
+  width: 28px;
+  height: 28px;
+  border-color: var(--ink);
+}
+
+.chat-members-faces .avatar + .avatar {
+  margin-left: -9px;
+}
+
+/* The title block takes the free space, so the close button sits at the right edge. It was
+   `div:first-child`, which stopped matching once the group's faces came first (T-059). */
+.phone-header > div {
   flex: 1;
   min-width: 0;
 }
@@ -155,7 +204,8 @@
 
 .chat-members {
   font-size: 11px;
-  opacity: 0.75;
+  /* 5.15:1 on the evergreen header (0.75 was 4.40:1, under 4.5:1 for small text; axe, T-089). */
+  opacity: 0.85;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -176,6 +226,8 @@
 }
 
 .phone-close {
+  flex: none;
+  margin-left: auto;
   border-color: transparent;
 }
 
@@ -183,6 +235,12 @@
   flex: 1;
   margin: 0;
   padding: 10px;
+  /* A faint snowfall behind the thread, drawn in CSS (no image). */
+  background:
+    radial-gradient(circle at 20% 30%, rgba(212, 166, 52, 0.08) 0 2px, transparent 3px) 0 0 / 46px
+      46px,
+    radial-gradient(circle at 70% 75%, rgba(47, 107, 58, 0.07) 0 2px, transparent 3px) 0 0 / 58px
+      58px;
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -204,7 +262,9 @@
   border-radius: 14px 14px 14px 4px;
   background: #fff;
   border: 1px solid #d9d2c3;
+  box-shadow: 0 1px 0 rgba(29, 29, 31, 0.12);
   font: 14px/1.35 var(--font);
+  overflow-wrap: anywhere;
 }
 
 .msg .sender {

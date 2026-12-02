@@ -1,21 +1,30 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
-import type { Group } from 'three';
+import { MeshStandardMaterial, type Group } from 'three';
 import { useGame } from '../game/useGame';
-import type { StationId } from '../game/stations';
 import { prefersReducedMotion, stepped } from './animClock';
 import { PITCH } from './cameraState';
 import { nowMs, worldDisplay, worldFx } from './fx';
-import { CABIN, HANGAR, HANGARS } from './layout';
+import { plaqueSign } from './hangarProps';
+import { CABIN, HANGARS, type HangarLayout } from './layout';
 import { plaqueState } from './plaqueRules';
-import * as S from './shapes';
+import { PLAQUE_MOUNT } from './setPieces';
 
-const M = S.MATERIALS;
-/** Held poses of the flip (T-029): edge-on, then the new face. Stepped, never smooth. */
-const FLIP_POSES = [0, Math.PI / 2.4, Math.PI / 2, Math.PI / 2.4, 0];
+/**
+ * The clay sign (T-056): "!" on its front, the check on its back; one mesh. The flip
+ * (T-029) turns it half round in held poses: edge-on, then the check face. Stepped, never smooth.
+ */
+const sign = plaqueSign({ post: false });
+const signOnPost = plaqueSign({ post: true });
+const signMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+/** Held poses at 10 FPS: edge-on at the third, then a small overshoot past the check (T-062). */
+const FLIP_POSES = [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4, Math.PI * 1.1, Math.PI];
 const POSE_MS = 1000 / 10;
+/** The flip first shows the check full on (the overshoot pose): the hangar's glow comes on. */
+export const FLIP_LANDS_MS = 4 * POSE_MS;
 
-function Plaque({ id, x, z }: { id: StationId; x: number; z: number }) {
+function Plaque({ hangar }: { hangar: HangarLayout }) {
+  const { id, centre } = hangar;
   const state = useGame((s) => plaqueState(id, s.progress.solved));
   const board = useRef<Group>(null);
   const reduced = useMemo(() => prefersReducedMotion(), []);
@@ -26,17 +35,20 @@ function Plaque({ id, x, z }: { id: StationId; x: number; z: number }) {
     const g = board.current;
     if (!g) return;
     const t = stepped(clock.elapsedTime);
-    g.rotation.z = reduced ? 0 : Math.sin(t * 2 + x) * 0.06;
+    g.rotation.z = reduced ? 0 : Math.sin(t * 2 + centre.x) * 0.06;
 
-    let flip = 0;
+    // The face shown when no flip plays: the check is on the back, half a turn round.
+    const rest = () => (shown.current === 'done' ? Math.PI : 0);
+    let flip: number;
     const flipAt = worldFx.plaqueFlipAt.get(id);
     if (flipAt !== undefined && !reduced) {
       const pose = Math.floor((nowMs() - flipAt) / POSE_MS);
-      if (pose >= 0 && pose < FLIP_POSES.length) flip = FLIP_POSES[pose] ?? 0;
       // Until the flip reaches edge-on, the plaque still shows "!".
       shown.current = pose >= 2 ? state : 'todo';
+      flip = pose >= 0 && pose < FLIP_POSES.length ? FLIP_POSES[pose]! : rest();
     } else {
       shown.current = state;
+      flip = rest();
     }
     g.rotation.y = flip;
 
@@ -47,21 +59,22 @@ function Plaque({ id, x, z }: { id: StationId; x: number; z: number }) {
       scale = [0.2, 0.6, 1.15, 1][Math.max(0, Math.min(3, pose))] ?? 1;
     }
     g.scale.setScalar(scale);
-    const check = g.getObjectByName('check');
-    const bang = g.getObjectByName('bang');
     worldDisplay.plaque.set(id, shown.current);
-    if (check) check.visible = shown.current === 'done';
-    if (bang) bang.visible = shown.current === 'todo';
   });
 
   if (state === 'hidden') return null;
+  // Turned with its hangar, then tilted back towards the play camera in the hangar's own frame.
   return (
-    <group position={[x, HANGAR.halfWidth + 2.9, z + 1.2]} rotation={[-PITCH * 0.75, 0, 0]}>
-      <mesh geometry={S.plaquePost} material={M.wood} />
-      <group ref={board} name={`plaque-${id}`}>
-        <mesh geometry={S.plaqueBoard} material={M.cream} castShadow />
-        <mesh name="bang" geometry={S.iconExclamation} material={M.red} />
-        <mesh name="check" geometry={S.iconCheck} material={M.evergreen} visible={false} />
+    <group position={[centre.x, 0, centre.z]} rotation-y={hangar.rot}>
+      <group
+        position={[0, PLAQUE_MOUNT.y, PLAQUE_MOUNT.z]}
+        rotation={[-PITCH * 0.75, 0, 0]}
+        scale={PLAQUE_MOUNT.scale}
+      >
+        <group ref={board} name={`plaque-${id}`}>
+          {/* Resting on the arch, its shadow would hardly show: it casts none (triangle budget). */}
+          <mesh geometry={sign} material={signMaterial} />
+        </group>
       </group>
     </group>
   );
@@ -80,10 +93,8 @@ function CabinMarker() {
       position={[CABIN.door.x, CABIN.height + 2.6, CABIN.centre.z + CABIN.halfDepth + 0.6]}
       rotation={[-PITCH * 0.75, 0, 0]}
     >
-      <mesh geometry={S.plaquePost} material={M.wood} />
       <group ref={board} name="cabin-marker">
-        <mesh geometry={S.plaqueBoard} material={M.cream} castShadow />
-        <mesh geometry={S.iconExclamation} material={M.red} />
+        <mesh geometry={signOnPost} material={signMaterial} castShadow />
       </group>
     </group>
   );
@@ -93,7 +104,7 @@ export function Plaques() {
   return (
     <>
       {HANGARS.map((h) => (
-        <Plaque key={h.id} id={h.id} x={h.centre.x} z={h.centre.z} />
+        <Plaque key={h.id} hangar={h} />
       ))}
       <CabinMarker />
     </>

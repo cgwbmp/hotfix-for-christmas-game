@@ -1,0 +1,61 @@
+{
+  "asset": "prop-gift-list",
+  "task": "T-056",
+  "plan": "Meshy Pro",
+  "date": "2026-11-19",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (sharp)",
+      "input": "references/world.jpeg (2400x1792), gift-list hangar roof prop (scroll)",
+      "region": "280x300+1150+340 (x 1150-1430, y 340-640)",
+      "output": "prop-crop.png",
+      "note": "whole scroll with both rolls; hangar roof (red and gold), tree and reindeer edges also in frame",
+      "approved_by_owner": true,
+      "consumed_credits": 0
+    },
+    {
+      "stage": "isolated crop (rejected)",
+      "resource": "local",
+      "output": "input-512.png",
+      "note": "isolated crop made as a direct image-to-3d input, rejected by the owner and not sent to Meshy; replaced by the reference image stage below",
+      "approved_by_owner": false,
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1f4b0-3d71-721c-9139-d12146450791",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "prop-crop.png (design) + hangar-shell/image_0.png (approved clay style anchor: material, light, background)",
+      "prompt": "A single handmade clay (plasticine) toy scroll, in exactly the same smooth matte clay material, subtle hand-pressed texture, soft studio light from the upper left and plain warm cream background as the second reference, with a gentle soft shadow. The first reference shows the design only. A long thick sheet of cream (#f1e3c4) clay paper with a fat rolled-up cylinder at each end, the sheet bent in a gentle S-curve as if it had been draped over a rounded roof, with rows of small dark brown hand-pressed clay squiggles like a handwritten list, no readable letters. Chunky toy proportions: the sheet as thick as a finger, both rolls fat with clear spiral ends. Three-quarter view from above so both rolls and the whole sheet are visible. Single object, whole and centred, nothing cropped. Only this one object: no hangar, no roof, no red, no gold, no reindeer, no trees, no thin parts, no realism, no glossy plastic, no text, no logos, no busy background, no other objects.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12,
+      "consumed_credits_source": "task consumed_credits; matches balance difference (777 before, 765 after)"
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1f4b2-8591-7596-b878-72c9f58c77b8",
+      "parent_task_id": "01a1f4b0-3d71-721c-9139-d12146450791",
+      "flags": "--input-task-id 01a1f4b0-3d71-721c-9139-d12146450791 --model-type smart-topology --ai-model meshy-t2 --target-polycount 3000 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "prop-gift-list.glb",
+      "preview": "preview-01a1f4b2-8591-7596-b878-72c9f58c77b8.png",
+      "views": "views.png",
+      "face_count": 3347,
+      "face_limit": 5000,
+      "face_check": "pass",
+      "note": "geometry came out as two scrolls crossing in a plus shape (four rolls, two sheets meeting at a centre square), not the single two-roll scroll of image_0.png",
+      "approved_by_owner": true,
+      "owner_note": "Approved 2026-11-19 with the crossing arm cut away in the asset pipeline, leaving one two-roll scroll; thin sheet and blurry marks accepted",
+      "consumed_credits": 15,
+      "consumed_credits_source": "task consumed_credits; matches balance difference (765 before, 750 after)"
+    }
+  ],
+  "total_consumed_credits": 27
+}

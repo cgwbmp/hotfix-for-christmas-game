@@ -116,9 +116,30 @@ export function walkDistance(g: WalkGrid, from: Vec2, to: Vec2): number {
   return shortestFrom(g, from).dist[index(g, to)]!;
 }
 
-/** Waypoints from `from` to `to`, thinned to every ~1.5 m; empty if unreachable. */
+/** The open cell nearest to `p`: its own cell if that is open, else -1 if none is. */
+function nearestFree(g: WalkGrid, p: Vec2): number {
+  const own = index(g, p);
+  if (g.free[own]) return own;
+  let best = -1;
+  let bestD = Infinity;
+  for (let n = 0; n < g.free.length; n++) {
+    if (!g.free[n]) continue;
+    const q = point(g, n);
+    const d = Math.hypot(q.x - p.x, q.z - p.z);
+    if (d < bestD) [best, bestD] = [n, d];
+  }
+  return best;
+}
+
+/**
+ * Waypoints from `from` to `to`, thinned to every ~1.5 m; empty if unreachable. A walker may
+ * stand closer to a collider than the grid's clearance (the e2e helper's grid is wider than
+ * Mary), so the route starts at the nearest open cell to where it stands.
+ */
 export function findPath(g: WalkGrid, from: Vec2, to: Vec2): Vec2[] {
-  const { prev, dist } = shortestFrom(g, from);
+  const start = nearestFree(g, from);
+  if (start < 0) return [];
+  const { prev, dist } = shortestFrom(g, point(g, start));
   let n = index(g, to);
   if (dist[n] === Infinity) return [];
   const cells: Vec2[] = [];

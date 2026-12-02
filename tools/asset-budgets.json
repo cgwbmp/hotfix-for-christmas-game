@@ -1,8 +1,19 @@
 {
-  "$comment": "Triangle budgets per GLB, from docs/budgets.md. Keys are glob-like prefixes under public/assets/.",
-  "characters/": 15000,
-  "reindeer/": 8000,
-  "hangar/shell": 10000,
-  "hangar/props/": 5000,
-  "trees/": 1500
+  "$comment": "Asset budgets from docs/budgets.md, checked by pnpm check-assets. Triangle keys are path prefixes under public/assets/. payloadMB is the time-to-playable budget, applied to GLBs plus decoders. backdropAvif1280KB is the per-image limit for the puzzle backdrops at 1280w (T-058). spritesKB is the total of the clay puzzle and phone sprites, fontsKB of the self-hosted woff2 files (T-059).",
+  "triangles": {
+    "characters/": 15000,
+    "reindeer/": 8000,
+    "hangar/shell": 10000,
+    "hangar/props/": 5000,
+    "trees/": 1500,
+    "world/cabin": 8000,
+    "world/sleigh": 8000,
+    "world/snowall-pole": 2000
+  },
+  "maxTextureSize": 1024,
+  "payloadMB": 8,
+  "gpuTextureMB": 64,
+  "backdropAvif1280KB": 300,
+  "spritesKB": 400,
+  "fontsKB": 120
 }

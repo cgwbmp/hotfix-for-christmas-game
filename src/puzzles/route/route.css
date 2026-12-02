@@ -35,6 +35,21 @@
   cursor: default;
 }
 
+/* T-059: a clay house, with the visited check as vector on top. */
+.route-piece {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.route-piece > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .route-line {
   position: absolute;
   inset: 0;

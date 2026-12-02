@@ -14,6 +14,9 @@ export const PALETTE = {
   sky: '#e9eef2',
   screen: '#2b3a4a',
   screenGlow: '#9fe3ff',
+  /** Santa's lit office seen through its windows (T-055). */
+  lamp: '#ffc46b',
+  cabinFloor: '#4a2a16',
   mary: '#c8322b',
   pip: '#3f8a4a',
 } as const;

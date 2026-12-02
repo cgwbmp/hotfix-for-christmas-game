@@ -14,3 +14,6 @@ Ship v1.0.0 publicly.
 
 ## Acceptance
 - [ ] Live URL passes the full e2e run; owner shares the link.
+
+## Added (2026-11-20)
+- Regenerate the link-preview image with `pnpm og`, so it shows the final layout (owner: "plan it for later"; it still shows the layout from before T-090). Set the absolute `og:image` URL once the deploy domain is known (ADR 0015).

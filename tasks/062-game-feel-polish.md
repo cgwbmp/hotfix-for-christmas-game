@@ -13,4 +13,4 @@ The AA-level polish layer: every interaction answers with motion and sound.
 - Everything respects `prefers-reduced-motion` and the mute button.
 
 ## Acceptance
-- [ ] Checklist in the PR: each interaction type listed with its visual + audio response.
+- [x] Checklist in the PR: each interaction type listed with its visual + audio response. (T-062, 2026-11-20: no PR yet, so the checklist is in [ADR 0018](../docs/decisions/0018-game-feel.md), "Interaction checklist", with the haptic response too. Awaiting the owner's answers there; e2e timing notes for T-089.)

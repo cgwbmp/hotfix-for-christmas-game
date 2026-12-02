@@ -1,0 +1,11 @@
+<!doctype html><html><body><canvas></canvas>
+<script type="module">
+import { analyze, loadMary, partAssignment } from './lib/mary.js';
+const a = await analyze();
+const g = await loadMary();
+let mesh; g.scene.traverse((o) => { if (o.isSkinnedMesh) mesh = o; });
+const { stats } = partAssignment(mesh);
+a.partStats = stats;
+a.components = a.components.slice(0, 40);
+window.__info = a; window.__done = true;
+</script></body></html>

@@ -22,11 +22,18 @@ export interface MoverParams {
 /** Fixed simulation step, decoupled from render rate (T-011). */
 export const FIXED_DT = 1 / 120;
 
-function angleDelta(from: number, to: number): number {
+/** The shortest signed turn from one angle to another, in −π..π. */
+export function angleDelta(from: number, to: number): number {
   let d = (to - from) % (Math.PI * 2);
   if (d > Math.PI) d -= Math.PI * 2;
   if (d < -Math.PI) d += Math.PI * 2;
   return d;
+}
+
+/** Turns from one angle towards another the short way round, by at most `maxTurn`. */
+export function turnTowards(from: number, to: number, maxTurn: number): number {
+  const d = angleDelta(from, to);
+  return from + (Math.abs(d) <= maxTurn ? d : Math.sign(d) * maxTurn);
 }
 
 /**
@@ -59,10 +66,7 @@ export function stepMover(s: MoverState, input: Vec2, p: MoverParams, dt: number
   const realVz = (next.z - s.z) / dt;
   let facing = s.facing;
   if (mag > 0.05) {
-    const target = Math.atan2(tx, tz);
-    const d = angleDelta(facing, target);
-    const maxTurn = p.turnRate * dt;
-    facing += Math.abs(d) <= maxTurn ? d : Math.sign(d) * maxTurn;
+    facing = turnTowards(facing, Math.atan2(tx, tz), p.turnRate * dt);
   }
   return { x: next.x, z: next.z, vx: realVx, vz: realVz, facing };
 }

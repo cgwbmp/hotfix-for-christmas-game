@@ -1,3 +1,4 @@
+import type { Intro } from '../app/intro';
 import type { FlowEvent } from '../game/flow';
 import type { StationId } from '../game/stations';
 import type { AudioEngine } from '../audio/engine';
@@ -8,6 +9,8 @@ import { sharePicture } from '../share/share';
 import { isWorldInputEnabled } from '../world/input';
 import { worldDisplay, worldFx } from '../world/fx';
 import { isSceneReady } from '../world/sceneReady';
+import { qualityStore } from '../world/quality';
+import { shaderPrograms } from '../world/warmup';
 import { cameraStore } from '../world/cameraState';
 import { CABIN, HANGARS } from '../world/layout';
 import { player, teleportPlayer } from '../world/player';
@@ -40,12 +43,24 @@ export interface TestHook {
   chatIdle(): boolean;
   /** Every station opens the one-button demo puzzle. */
   setDemoPuzzles(on: boolean): void;
-  /** The forest has rendered at least one frame and Mary's controller runs. */
+  /** The forest is drawn with every model, and every shader it needs has compiled (ADR 0027). */
   sceneReady(): boolean;
-  /** AudioContext state: 'none' before the first gesture. */
+  /** The renderer's live shader program count (`renderer.info.programs.length`). */
+  shaderPrograms(): number;
+  /** Adaptive quality now (src/world/quality.ts): it steps down while frames are slow. */
+  quality(): { dprCap: number; softEffects: boolean };
+  /** AudioContext state: 'none' until the intro card's press (T-091). */
   audioState(): string;
   /** Music layers playing (one per solved station). */
   musicLayers(): number;
+  /**
+   * Presses the intro card's "I'm not Santa" (T-091): the same entry point as the button, without a
+   * user gesture, so the browser may keep sound locked. The story starts once the granted beat is
+   * over and the forest is ready; `introPhase()` reads 'done' then. Dev and e2e builds only.
+   */
+  startIntro(): void;
+  /** 'card', 'granted' or 'done'. */
+  introPhase(): string;
   /** What the forest shows now, and which one-shot effects have fired. */
   /** Renders the share picture and returns its size in bytes, width and height. */
   sharePicture(): Promise<{ bytes: number; width: number; height: number; dataUrl: string }>;
@@ -63,7 +78,12 @@ declare global {
   }
 }
 
-export function installTestHook(store: GameStore, chat: Chat, audio: AudioEngine): void {
+export function installTestHook(
+  store: GameStore,
+  chat: Chat,
+  audio: AudioEngine,
+  intro: Intro,
+): void {
   const hook: TestHook = {
     state() {
       const s = store.getState();
@@ -92,8 +112,15 @@ export function installTestHook(store: GameStore, chat: Chat, audio: AudioEngine
     chatIdle: () => chat.idle(),
     setDemoPuzzles: (on) => setDemoMode(on),
     sceneReady: () => isSceneReady(),
+    shaderPrograms: () => shaderPrograms(),
+    quality: () => {
+      const { dprCap, softEffects } = qualityStore.getState();
+      return { dprCap, softEffects };
+    },
     audioState: () => audio.state,
     musicLayers: () => audio.layerCount(),
+    startIntro: () => intro.press(),
+    introPhase: () => intro.store.getState().phase,
     sharePicture: async () => {
       const blob = await sharePicture(store.getState().settings.language ?? 'en');
       if (!blob) return { bytes: 0, width: 0, height: 0, dataUrl: '' };
