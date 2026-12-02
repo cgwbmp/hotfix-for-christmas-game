@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>T-051 walk comparison</title>
+  <style>
+    body { margin: 0; font: 14px system-ui, sans-serif; background: #e9eef2; color: #1d1d1f; overflow: hidden; }
+    #ui { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    #ui button { font: inherit; padding: 4px 10px; border-radius: 6px; border: 1px solid #999; background: #fff; cursor: pointer; }
+    #ui button[aria-pressed="true"] { background: #1d1d1f; color: #fff; }
+    .label { position: fixed; bottom: 14px; white-space: nowrap; font-size: 12px; transform: translateX(-50%); background: #fffd; padding: 4px 8px; border-radius: 6px; text-align: center; }
+  </style>
+</head>
+<body>
+<div id="ui"></div>
+<script type="module">
+import * as THREE from 'three';
+import { makeRenderer, makeStudio, makeVariants, renderGrid } from './lib/stage.js';
+import { stepped, ANIM_FPS, handPoseAt, HAND_WALK } from './lib/mary.js';
+
+const q = new URLSearchParams(location.search);
+const rig = q.get('rig') ?? 'Bsh';
+const sheet = q.get('sheet');
+
+if (sheet) {
+  // Contact sheet: 12 consecutive stepped frames (k / 12 s), side view.
+  const renderer = makeRenderer(64, 64);
+  const scene = makeStudio();
+  const V = await makeVariants([sheet === 'smooth' ? 'smooth' : rig]);
+  const v = Object.values(V)[0];
+  const dur = v.clip.duration;
+  const SIDE = { target: [0, 0.8, 0], offset: [3.4, 0.15, 0.25], fov: 30 };
+  const rigName = { Bsh: 'B split parts + shoulder balls', A: 'A rigidify', B: 'B split parts' }[rig] ?? rig;
+  const panels = [];
+  for (let k = 0; k < 12; k++) {
+    const t = k / ANIM_FPS;
+    if (sheet === 'hand') {
+      const p = handPoseAt(t);
+      panels.push({ v, p: { hand: HAND_WALK.indexOf(p) }, cam: SIDE, label: `f${k} ${p.name}` });
+    } else {
+      const ct = stepped(t) % dur;
+      panels.push({ v, p: { clip: ct }, cam: SIDE, label: `f${k} clip ${ct.toFixed(3)}s` });
+    }
+  }
+  const titles = {
+    meshy: `Meshy walk on ${rigName}, stepped(t) at ${ANIM_FPS} FPS (12 frames = 1 s)`,
+    hand: `Hand-written 4-pose walk on ${rigName}, ${ANIM_FPS} FPS, 3 frames per pose`,
+    smooth: 'Reference: Meshy walk on the original skinned mesh, same 12 timestamps (live it runs smooth)',
+  };
+  renderGrid(renderer, scene, panels, 6, 260, 360, titles[sheet]);
+  window.__done = true;
+} else {
+  // Live view: three figures side by side.
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  document.body.appendChild(renderer.domElement);
+  const scene = makeStudio();
+  scene.children.find((o) => o.isMesh).scale.setScalar(2.4);
+  scene.children.find((o) => o.isDirectionalLight).shadow.camera.left = -3;
+  const sm = (await makeVariants(['smooth'])).smooth;
+  const meshy = (await makeVariants([rig]))[rig];
+  const hand = (await makeVariants([rig]))[rig];
+  const figs = [
+    { v: sm, x: -1.7, label: 'Meshy walk, skinned, smooth (reference)', drive: (t) => sm.mixer.setTime(t % sm.clip.duration) },
+    { v: meshy, x: 0, label: `Meshy walk, rig ${rig === 'A' ? 'A' : 'B'}, stepped ${ANIM_FPS} FPS`, drive: (t) => meshy.mixer.setTime(stepped(t) % meshy.clip.duration) },
+    { v: hand, x: 1.7, label: `Hand 4-pose walk, rig ${rig === 'A' ? 'A' : 'B'}, ${ANIM_FPS} FPS`, drive: (t) => hand.hand.apply(handPoseAt(t)) },
+  ];
+  for (const f of figs) { f.v.root.position.x = f.x; scene.add(f.v.root); }
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  const views = {
+    side: { pos: [0, 1.0, 7.5], target: [0, 0.75, 0], yaw: Math.PI / 2 },
+    'front 3/4': { pos: [4.2, 2.2, 6.2], target: [0, 0.75, 0] },
+    '60° top-down (play angle)': { pos: [0, 6.2, 3.6], target: [0, 0.4, 0] },
+  };
+  let view = 'side', paused = false, slow = 1, tAcc = 0, last = performance.now();
+  const ui = document.getElementById('ui');
+  const btn = (text, on) => { const b = document.createElement('button'); b.textContent = text; b.onclick = () => on(b); ui.appendChild(b); return b; };
+  const viewBtns = Object.keys(views).map((k) => btn(k, () => { view = k; viewBtns.forEach((x) => x.setAttribute('aria-pressed', x.textContent === view)); }));
+  viewBtns[0].setAttribute('aria-pressed', 'true');
+  btn('pause', (b) => { paused = !paused; b.setAttribute('aria-pressed', paused); });
+  btn('slow ×0.25', (b) => { slow = slow === 1 ? 0.25 : 1; b.setAttribute('aria-pressed', slow !== 1); });
+  const rigLink = document.createElement('a');
+  rigLink.href = `?rig=${rig === 'A' ? 'Bsh' : 'A'}`; rigLink.textContent = rig === 'A' ? 'switch to rig B (split parts)' : 'switch to rig A (rigidify)';
+  ui.appendChild(rigLink);
+  const labels = figs.map((f) => { const d = document.createElement('div'); d.className = 'label'; d.textContent = f.label; document.body.appendChild(d); return d; });
+  function frame(now) {
+    const dt = Math.max(0, (now - last) / 1000); last = now; // rAF time can precede the setup timestamp
+    if (!paused) tAcc += dt * slow;
+    for (const f of figs) { f.drive(tAcc); f.v.root.updateMatrixWorld(true); }
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h);
+    cam.aspect = w / h; cam.updateProjectionMatrix();
+    const vw = views[view];
+    cam.position.set(...vw.pos); cam.lookAt(...vw.target);
+    for (const f of figs) f.v.root.rotation.y = vw.yaw ?? 0;
+    renderer.render(scene, cam);
+    figs.forEach((f, i) => {
+      const p = new THREE.Vector3(f.x, 0, 0).project(cam);
+      labels[i].style.left = `${((p.x + 1) / 2) * w}px`;
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  window.__done = true;
+}
+</script>
+</body>
+</html>

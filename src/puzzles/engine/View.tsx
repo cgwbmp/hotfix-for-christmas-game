@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
+import { playSfx } from '../../audio/sfx';
 import { useT } from '../../i18n/useT';
+import { Clay, preloadSprites } from '../../ui/Clay';
 import type { PuzzleViewProps } from '../types';
 import {
   BASE_MASK,
@@ -17,6 +19,8 @@ import {
 import { STAGE } from './stage';
 import '../shared.css';
 import './engine.css';
+
+preloadSprites(['engine/engine-on']);
 
 const ARMS: [number, string][] = [
   [N, 'M50 50 L50 0'],
@@ -76,9 +80,10 @@ export function WireTile({ m, live, blocked }: { m: number; live: boolean; block
   );
 }
 
-function Battery({ live }: { live: boolean }) {
+/** The MVP battery; also the source of its clay sprite (src/debug/capture/sprites.tsx). */
+export function Battery({ live }: { live: boolean }) {
   return (
-    <svg viewBox="0 0 60 100" className="edge-icon" aria-hidden="true">
+    <svg viewBox="0 0 60 100" aria-hidden="true">
       <rect
         x="6"
         y="18"
@@ -96,9 +101,20 @@ function Battery({ live }: { live: boolean }) {
   );
 }
 
-function Engine({ live }: { live: boolean }) {
+/** The engine's fan: stays vector over the clay body, so it can spin. */
+function Fan({ live }: { live: boolean }) {
   return (
-    <svg viewBox="0 0 70 100" className="edge-icon" aria-hidden="true">
+    <g className={live ? 'engine-spin' : undefined} style={{ transformOrigin: '36px 50px' }}>
+      <circle cx="36" cy="50" r="16" fill="#fffaf0" stroke="#1d1d1f" strokeWidth="4" />
+      <path d="M36 36v28M22 50h28" stroke="#1d1d1f" strokeWidth="4" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** The MVP engine body (no fan); also the source of its clay sprites. */
+export function EngineBody({ live }: { live: boolean }) {
+  return (
+    <svg viewBox="0 0 70 100" aria-hidden="true">
       <rect
         x="10"
         y="22"
@@ -109,12 +125,22 @@ function Engine({ live }: { live: boolean }) {
         stroke="#1d1d1f"
         strokeWidth="4"
       />
-      <g className={live ? 'engine-spin' : undefined} style={{ transformOrigin: '36px 50px' }}>
-        <circle cx="36" cy="50" r="16" fill="#fffaf0" stroke="#1d1d1f" strokeWidth="4" />
-        <path d="M36 36v28M22 50h28" stroke="#1d1d1f" strokeWidth="4" strokeLinecap="round" />
-      </g>
       <rect x="0" y="42" width="10" height="16" fill="#1d1d1f" />
     </svg>
+  );
+}
+
+/** Clay engine body with the vector fan spinning on it. */
+function Engine({ live }: { live: boolean }) {
+  return (
+    <span className="edge-icon edge-piece">
+      <Clay id={live ? 'engine/engine-on' : 'engine/engine'}>
+        <EngineBody live={live} />
+      </Clay>
+      <svg viewBox="0 0 70 100" aria-hidden="true">
+        <Fan live={live} />
+      </svg>
+    </span>
   );
 }
 
@@ -127,7 +153,11 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<EngineState, E
     <div className="board engine-board">
       <div className="edge" style={{ gridRow: STAGE.batteryRow + 1 }}>
         <div style={{ marginTop: `calc(${STAGE.batteryRow} * (var(--tile) + 4px))` }}>
-          <Battery live />
+          <span className="edge-icon edge-piece">
+            <Clay id="engine/battery">
+              <Battery live />
+            </Clay>
+          </span>
         </div>
       </div>
       <div
@@ -151,9 +181,19 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<EngineState, E
               })}
               aria-pressed={live.has(i)}
               disabled={solved || !turnable}
-              onClick={() => dispatch({ type: 'rotate', index: i })}
+              onClick={() => {
+                dispatch({ type: 'rotate', index: i });
+                playSfx('rotate', { variation: 0.3 });
+              }}
             >
-              <WireTile m={m} live={live.has(i)} blocked={kind === 'block'} />
+              <Clay id={turnable ? 'engine/tile' : 'engine/tile-static'} />
+              {kind === 'block' ? (
+                <Clay id="engine/block">
+                  <WireTile m={m} live={false} blocked />
+                </Clay>
+              ) : (
+                <WireTile m={m} live={live.has(i)} />
+              )}
             </button>
           );
         })}
@@ -172,7 +212,10 @@ export function MechanicLoop() {
   return (
     <div className="loop-figure engine-loop" aria-hidden="true">
       <div className="engine-loop-tile">
-        <WireTile m={BASE_MASK.corner | S} live={false} />
+        <Clay id="engine/tile" />
+        <div className="engine-loop-wire">
+          <WireTile m={BASE_MASK.corner | S} live={false} />
+        </div>
       </div>
       <svg viewBox="0 0 40 40" width="48" height="48" className="loop-arrow">
         <path

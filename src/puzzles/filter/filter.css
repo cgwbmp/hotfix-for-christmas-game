@@ -57,6 +57,27 @@
   padding: 2px;
 }
 
+/* T-059: the clay shape under its multiplied vector paint, blended only with each other. */
+.packet-glyph {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+}
+
+.packet-glyph > .clay,
+.packet-glyph > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.packet-glyph > svg {
+  mix-blend-mode: multiply;
+}
+
 .packet.example {
   opacity: 0.95;
 }
@@ -69,7 +90,9 @@
 }
 
 .packet.is-selected {
-  outline: 4px solid var(--gold);
+  /* A held piece (T-080): dashed ink, unlike the keyboard cursor's solid ring; gold was 1.8:1. */
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
   transform: translateY(-3px);
 }
 

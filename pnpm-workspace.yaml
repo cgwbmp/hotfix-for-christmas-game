@@ -1,0 +1,2 @@
+# Supply-chain rule (owner, 2026-11-18): only install package versions published at least one week ago.
+minimumReleaseAge: 10080

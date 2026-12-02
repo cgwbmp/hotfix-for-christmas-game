@@ -38,7 +38,8 @@ export default defineConfig({
       // 1× pixel density: same CSS layout and touch, but headless software GL stays
       // fast enough for functional runs. Real-density performance is T-061 / T-083.
       use: { ...devices['Pixel 7 landscape'], deviceScaleFactor: 1 },
-      testIgnore: ['**/subpath.spec.ts'],
+      // The keyboard-only full run is for desktops: a phone has no keyboard.
+      testIgnore: ['**/subpath.spec.ts', '**/full-run-keyboard.spec.ts'],
     },
     {
       name: 'mobile-landscape-ios',

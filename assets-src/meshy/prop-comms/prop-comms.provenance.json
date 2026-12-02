@@ -1,0 +1,47 @@
+{
+  "asset": "prop-comms",
+  "task": "T-056",
+  "plan": "Meshy Pro",
+  "date": "2026-11-19",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (sharp)",
+      "input": "references/world.jpeg (2400x1792), comms hangar roof prop (satellite dish)",
+      "region": "160x210+1415+990 (x 1415-1575, y 990-1200)",
+      "output": "prop-crop.png",
+      "approved_by_owner": true,
+      "consumed_credits": 0
+    },
+    {
+      "stage": "cleanup",
+      "resource": "local (sharp)",
+      "input": "prop-crop.png",
+      "note": "shell red and gold erased locally to flat cream #f3ecde. A pixel was erased if it was warm (r >= g) AND (HSV saturation >= 0.35 OR r - b >= 45), except inside a radius-9 circle round the copper knob at crop (113, 64). Then it was upscaled to 512 (lanczos) and padded with #f3ecde.",
+      "output": "input-512.png",
+      "approved_by_owner": true,
+      "consumed_credits": 0
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1f4a8-6c5e-727b-bc72-f4f8629abea7",
+      "input": "input-512.png (local file)",
+      "flags": "--image-url input-512.png --model-type smart-topology --ai-model meshy-t2 --target-polycount 3000 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "prop-comms.glb",
+      "preview": "preview-01a1f4a8-6c5e-727b-bc72-f4f8629abea7.png",
+      "views": "views.png",
+      "face_count": 2876,
+      "face_limit": 5000,
+      "face_check": "pass",
+      "approved_by_owner": true,
+      "owner_note": "Approved 2026-11-19 with local fixes in the asset pipeline: trim the ragged base plate, tint the olive mound grey; the extra feed knob and thin struts stay",
+      "consumed_credits": 15,
+      "consumed_credits_source": "task consumed_credits; matches balance difference (792 before, 777 after)"
+    }
+  ],
+  "total_consumed_credits": 15
+}

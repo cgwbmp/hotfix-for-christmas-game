@@ -1,12 +1,59 @@
 import type { StationId } from '../game/stations';
-import { HANGAR } from './layout';
+import { GROUND_PROPS, HANGAR } from './layout';
 import { MATERIALS } from './shapes';
 
 const R = HANGAR.halfWidth;
 const L = HANGAR.halfLength;
 
-/** Grey-box roof props: one silhouette per system, so hangars read apart from above. */
-export function RoofProp({ id }: { id: StationId }) {
+/**
+ * Grey-box roof props: one silhouette per system, so hangars read apart from above. Since T-056
+ * they stand in for the models while those load or if they fail: `roofLift` raises the roof parts
+ * onto the model shell's higher roof, and `groundOnly` keeps only the parts on the ground.
+ */
+export function RoofProp({
+  id,
+  roofLift = 0,
+  groundOnly = false,
+}: {
+  id: StationId;
+  roofLift?: number;
+  groundOnly?: boolean;
+}) {
+  const ground = GreyBoxGroundProp({ id });
+  if (groundOnly) return ground;
+  return (
+    <>
+      <group position-y={roofLift}>
+        <GreyBoxRoofPart id={id} />
+      </group>
+      {ground}
+    </>
+  );
+}
+
+/** The grey-box props on the ground, where their colliders are (GROUND_PROPS). */
+function GreyBoxGroundProp({ id }: { id: StationId }) {
+  const at = GROUND_PROPS[id];
+  if (!at) return null;
+  if (id === 'route')
+    return (
+      <group position={[at.x, 0, at.z]}>
+        <mesh position={[0, 0.5, 0]} material={MATERIALS.wood} castShadow>
+          <cylinderGeometry args={[0.05, 0.25, 1.0, 8]} />
+        </mesh>
+        <mesh position={[0, 1.3, 0]} material={MATERIALS.globeBlue} castShadow>
+          <sphereGeometry args={[0.55, 16, 12]} />
+        </mesh>
+      </group>
+    );
+  return (
+    <mesh position={[at.x, 0.5, at.z]} material={MATERIALS.silver} castShadow>
+      <boxGeometry args={[at.hw * 2, 1.0, at.hd * 2]} />
+    </mesh>
+  );
+}
+
+function GreyBoxRoofPart({ id }: { id: StationId }) {
   switch (id) {
     case 'stabilizers':
       return (
@@ -60,26 +107,12 @@ export function RoofProp({ id }: { id: StationId }) {
       );
     case 'filter':
       return (
-        <group>
-          <mesh position={[0, R + 0.1, -0.5]} material={MATERIALS.woodDark} castShadow>
-            <boxGeometry args={[0.6, 0.3, 0.6]} />
-          </mesh>
-          <mesh position={[-R - 0.45, 0.5, 1.5]} material={MATERIALS.silver} castShadow>
-            <boxGeometry args={[0.7, 1.0, 0.8]} />
-          </mesh>
-        </group>
+        <mesh position={[0, R + 0.1, -0.5]} material={MATERIALS.woodDark} castShadow>
+          <boxGeometry args={[0.6, 0.3, 0.6]} />
+        </mesh>
       );
     case 'route':
-      return (
-        <group position={[R + 1.4, 0, L + 1.2]}>
-          <mesh position={[0, 0.5, 0]} material={MATERIALS.wood} castShadow>
-            <cylinderGeometry args={[0.05, 0.25, 1.0, 8]} />
-          </mesh>
-          <mesh position={[0, 1.3, 0]} material={MATERIALS.globeBlue} castShadow>
-            <sphereGeometry args={[0.55, 16, 12]} />
-          </mesh>
-        </group>
-      );
+      return null;
     case 'engine':
       return (
         <group>

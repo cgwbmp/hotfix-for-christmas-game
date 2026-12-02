@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createFpsMonitor, degrade, initialQuality } from './quality';
+import { createFpsMonitor, degrade, initialQuality, shadowMapSize } from './quality';
 
 describe('adaptive quality', () => {
-  it('lowers DPR first, then turns off post-processing, then stops', () => {
+  it('lowers DPR first, then turns off the soft effects, then stops', () => {
     let q = initialQuality();
     const seen: string[] = [];
     for (;;) {
@@ -11,8 +11,13 @@ describe('adaptive quality', () => {
       q = next;
       seen.push(q.log.at(-1) ?? '');
     }
-    expect(seen).toEqual(['DPR → 1.5', 'DPR → 1', 'post-processing off']);
-    expect(q).toMatchObject({ dprCap: 1, postProcessing: false });
+    expect(seen).toEqual(['DPR → 1.5', 'DPR → 1', 'soft effects off']);
+    expect(q).toMatchObject({ dprCap: 1, softEffects: false });
+  });
+
+  it('halves the shadow map once the soft effects are off', () => {
+    expect(shadowMapSize(true)).toBe(2048);
+    expect(shadowMapSize(false)).toBe(1024);
   });
 
   it('triggers after 3 s below 45 fps, not before', () => {

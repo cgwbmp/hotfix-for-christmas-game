@@ -1,0 +1,48 @@
+{
+  "asset": "cabin",
+  "task": "T-055",
+  "plan": "Meshy Pro",
+  "date": "2026-11-19",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (sharp)",
+      "input": "references/world.jpeg (2400x1792), Santa's Office log cabin, top right",
+      "region": "520x500+1815+250 (x 1815-2335, y 250-750)",
+      "output": "cabin-crop.png",
+      "note": "whole cabin with roof, chimney and log base; neighbouring trees, a hangar edge and the cream path also in frame. The reference sign reads \"Santa's Office\"; the prompt asks for it blank",
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1f404-d49d-7222-b082-a361f7ae62f1",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "cabin-crop.png (design) + hangar-shell/image_0.png (approved clay style anchor: material, light, background)",
+      "prompt": "Handmade clay (plasticine) toy figure of Santa's small log cabin office, the same cabin design as in the first image, in the same smooth matte clay material, soft studio light and plain warm cream background as the second image. The second image supplies only material, light and background: do not include the hangar from the second image and do not use its red-and-gold colouring on the cabin. Smooth matte clay, soft chunky rounded shapes, subtle hand-pressed texture, warm festive palette of red, evergreen, cream and gold. Walls of chunky rounded clay logs in wood brown (#7a4b2a, darker #5a361d at the log ends and corners); a thick soft cream snow roof (#f1e3c4 / #f7f4ee) overhanging the walls; a short red (#c8322b) brick chimney with a cream snow cap; a green (#2f6b3a) door; two or three warm softly lit yellow windows; above the door the same wooden sign board as in the first image but completely blank, a plain smooth wooden plank with the words from the first image removed, no text and no letters on it, because the sign text is added later. Everything chunky and rounded, no thin parts, no fine wood grain, no icicles thinner than a finger. Single object, whole and centred, nothing cropped, three-quarter front view from only slightly above, lower than the first image, so the front wall, door, windows and blank sign are clearly visible, on a plain warm cream background, soft even studio light from the upper left, gentle soft shadow. Keep the snow on the roof and the chimney cap, but only this one cabin: no ground tile, no path, no trees, no people, no other objects, no text, no letters, no logos, no realism, no glossy plastic, no metal shine, no busy background.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1f40a-0ef5-76ed-8839-67f0694766c3",
+      "parent_task_id": "01a1f404-d49d-7222-b082-a361f7ae62f1",
+      "flags": "--input-task-id 01a1f404-d49d-7222-b082-a361f7ae62f1 --model-type smart-topology --ai-model meshy-t2 --target-polycount 4500 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "cabin.glb",
+      "preview": "preview-01a1f40a-0ef5-76ed-8839-67f0694766c3.png",
+      "views": "views.png",
+      "face_count": 4610,
+      "face_limit": 8000,
+      "face_check": "pass",
+      "consumed_credits": 15,
+      "approved_by_owner": true
+    }
+  ],
+  "total_consumed_credits": 27
+}

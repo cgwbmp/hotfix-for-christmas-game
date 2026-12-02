@@ -5,6 +5,7 @@ import { gameStore } from '../game/gameStore';
 import { HANGARS } from '../world/layout';
 import { plaqueState } from '../world/plaqueRules';
 import { registerAnchor } from '../world/projection';
+import { EdgeMarker } from './icons';
 
 const INSET = 30;
 
@@ -66,12 +67,7 @@ export function EdgeArrows() {
           data-testid={`edge-arrow-${h.id}`}
           style={{ display: 'none' }}
         >
-          <svg viewBox="0 0 40 40" width="40" height="40">
-            <circle cx="20" cy="20" r="17" fill="#fffaf0" stroke="#1d1d1f" strokeWidth="2" />
-            <path d="M13 12 L29 20 L13 28 Z" fill="#c8322b" />
-            <rect x="18" y="16" width="3" height="5" fill="#fffaf0" />
-            <rect x="18" y="22.5" width="3" height="2.5" fill="#fffaf0" />
-          </svg>
+          <EdgeMarker />
         </div>
       ))}
     </div>

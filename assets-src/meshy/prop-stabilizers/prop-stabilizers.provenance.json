@@ -1,0 +1,47 @@
+{
+  "asset": "prop-stabilizers",
+  "task": "T-051",
+  "plan": "Meshy Pro",
+  "date": "2026-11-18",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (ImageMagick)",
+      "input": "references/world.jpeg (2400x1792), top-left (stabilizers) hangar roof",
+      "region": "300x240+690+320 (x 690-990, y 320-560)",
+      "output": "prop-crop.png",
+      "note": "both roof propellers with all blades; hangar roof and tree edges also in frame",
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1ef94-e426-7557-bdca-f02019c92512",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "prop-crop.png (design) + hangar-shell/image_0.png (approved clay style anchor: material, light, background)",
+      "prompt": "A single handmade clay (plasticine) toy propeller unit, in exactly the same smooth matte clay material, subtle hand-pressed texture, soft studio light from the upper left and plain warm cream background as the second reference, with a gentle soft shadow. The first reference shows the design only. A short thick gold (#d4a634) clay post standing on a small round gold base plate, topped by a rounded gold hub, carrying a horizontal four-bladed rotor in cream (#f1e3c4) clay. Each blade is a fat, rounded paddle shaped like a flattened clay sausage, wide and thick, at least as thick as a finger, with soft rounded tips, nothing thin or sharp. Chunky toy proportions: rotor diameter about twice the post height. Three-quarter view from above so all four blades and the post are clearly visible and separate. Single object, whole and centred, nothing cropped. Only this one object: no hangar, no roof, no second propeller, no thin parts, no realism, no glossy plastic, no metal shine, no text, no logos, no busy background, no other objects.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1ef96-4095-7117-a3ea-aca00555bf8b",
+      "parent_task_id": "01a1ef94-e426-7557-bdca-f02019c92512",
+      "flags": "--input-task-id 01a1ef94-e426-7557-bdca-f02019c92512 --model-type smart-topology --ai-model meshy-t2 --target-polycount 4000 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "prop-stabilizers.glb",
+      "preview": "preview-01a1ef96-4095-7117-a3ea-aca00555bf8b.png",
+      "views": "views.png",
+      "face_count": 4169,
+      "face_limit": 5000,
+      "face_check": "pass",
+      "consumed_credits": 15
+    }
+  ],
+  "total_consumed_credits": 27
+}

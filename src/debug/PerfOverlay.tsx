@@ -27,7 +27,7 @@ export function PerfOverlay() {
 draw calls ${p.calls}
 triangles ${p.triangles}
 geometries ${p.geometries}  textures ${p.textures}
-DPR cap ${q.dprCap}  post ${q.postProcessing ? 'on' : 'off'}`}
+DPR cap ${q.dprCap}  soft effects ${q.softEffects ? 'on' : 'off'}`}
       {q.log.length > 0 ? `\nquality: ${q.log.join(' · ')}` : ''}
     </pre>
   );

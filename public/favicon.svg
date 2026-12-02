@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Hotfix for Christmas (T-059): a red hangar with cream and gold bands on snow; the vector
+       twin of the clay app icon (src/debug/capture/sprites.tsx, AppIconArt). -->
+  <rect x="4" y="4" width="92" height="92" rx="22" fill="#f7f4ee" stroke="#1d1d1f" stroke-width="4"/>
+  <path d="M18 80V52a32 32 0 0 1 64 0v28z" fill="#c8322b" stroke="#1d1d1f" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M22 50h56" stroke="#f1e3c4" stroke-width="7" stroke-linecap="round"/>
+  <path d="M24 38h52" stroke="#d4a634" stroke-width="6" stroke-linecap="round"/>
+  <path d="M38 80V62a12 12 0 0 1 24 0v18z" fill="#d4a634" stroke="#1d1d1f" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M12 80h76" stroke="#1d1d1f" stroke-width="4" stroke-linecap="round"/>
+</svg>

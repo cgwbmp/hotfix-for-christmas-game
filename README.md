@@ -19,6 +19,12 @@ pnpm e2e        # Playwright end-to-end tests
 
 The brief is in [SPEC.md](SPEC.md) and the build plan in [TASKS.md](TASKS.md).
 
+## Accessibility
+
+- **Keyboard:** every puzzle plays from the keyboard. Arrow keys move a cursor (the focus ring) between the pieces, Enter or Space acts as a tap, Esc goes back to the forest, and Tab reaches every button, the phone and the language and sound controls. Each puzzle shows its own keys once you press one (ADR 0019 has the full map). In the forest, walk with WASD or the arrow keys and press Enter at a door.
+- **Screen readers:** buttons, puzzle pieces and phone messages have labels, and new chat messages are announced politely (not over a puzzle). The 3D forest itself is not expected to be playable with a screen reader: walking to the hangars needs sight of the scene.
+- **Colour, motion, zoom:** no puzzle state relies on colour alone, nothing flashes, `prefers-reduced-motion` turns off the camera's drift, plaque flips, particles and the interface's pops and wiggles, and the puzzle screens work at 200 % browser zoom. Measurements and stills: [ADR 0019](docs/decisions/0019-accessibility.md), `docs/art/t080/`.
+
 ## CI and deploy
 
 - `.github/workflows/ci.yml` runs on every push and pull request: typecheck, lint, unit tests, production build, dev-code leak check (`pnpm check-bundle`), JS size budget (`pnpm check-size`), asset budgets, and Playwright e2e (Chromium, WebKit, mobile landscape, sub-path build).

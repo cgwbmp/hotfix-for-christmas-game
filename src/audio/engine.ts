@@ -2,11 +2,13 @@ import type { StationId } from '../game/stations';
 import { createLookahead } from './scheduler';
 import { LOOP_SCORE, baseDetune, type Score } from './score';
 import type { SfxId, SfxOptions } from './sfx';
-import { playPatch } from './sfxPatches';
+import { playPatch, prerenderSfx } from './sfxPatches';
 import { playNote, type Voice } from './synth';
 
 const MAX_VOICES = 24;
 const FADE_IN_S = 3;
+/** The takeoff's own parts swell in until the sleigh lifts off (9 s, src/world/cutscene.ts). */
+const SWELL_S = 9;
 
 export type ContextFactory = () => AudioContext;
 
@@ -55,6 +57,7 @@ export class AudioEngine {
       this.sfx.gain.value = 0.9;
       this.sfx.connect(this.master);
       this.startMusic(LOOP_SCORE);
+      prerenderSfx(ctx);
     }
     if (this.ctx.state !== 'running') await this.ctx.resume().catch(() => {});
   }
@@ -68,6 +71,12 @@ export class AudioEngine {
       // The takeoff plays everything; the forest loop plays the base plus earned layers.
       const on = score !== LOOP_SCORE || t.id === 'base' || this.layers.has(t.id as StationId);
       g.gain.value = on ? t.gain : 0;
+      if (t.id.startsWith('takeoff-')) {
+        // Not 0: the scheduler skips tracks whose gain reads 0.
+        g.gain.value = 0.001;
+        g.gain.setValueAtTime(0.001, ctx.currentTime);
+        g.gain.linearRampToValueAtTime(t.gain, ctx.currentTime + SWELL_S);
+      }
       g.connect(this.music);
       return g;
     });

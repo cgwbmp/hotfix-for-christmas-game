@@ -35,6 +35,19 @@
   grid-column: 1;
 }
 
+/* T-059: the clay sensor body, with its check or ring as vector on top. */
+.mirror-sensor {
+  position: relative;
+}
+
+.mirror-sensor > .clay,
+.mirror-sensor > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .mirror-beam {
   position: absolute;
   inset: 0;
@@ -75,8 +88,9 @@
 }
 
 .mirror-tray-item.is-selected {
-  outline: 4px solid var(--gold);
-  outline-offset: 1px;
+  /* A held piece (T-080): dashed ink, unlike the keyboard cursor's solid ring; gold was 1.8:1. */
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
 }
 
 .mirror-ghost {

@@ -1,6 +1,6 @@
 # Hotfix for Christmas: game concept
 
-Status: concept agreed on 2026-11-17, including a walkable 3D world, a playable Mary Claus and an in-game phone. Updated 2026-11-18: the world became a forest clearing with nine hangars (references in `references/`); Nova, the redacted reindeer, replaces Rudolph; music and sound effects are composed as code; rights are all reserved. The build plan is in [TASKS.md](TASKS.md). No code or assets exist yet, and no release date is set. This file is the brief for the build.
+Status: concept agreed on 2026-11-17, including a walkable 3D world, a playable Mary Claus and an in-game phone. Updated 2026-11-18: the world became a forest clearing with nine hangars (references in `references/`); Nova, the redacted reindeer, replaces R*ph; music and sound effects are composed as code; rights are all reserved. The build plan is in [TASKS.md](TASKS.md). No code or assets exist yet, and no release date is set. This file is the brief for the build.
 
 ## Pitch
 
@@ -58,7 +58,7 @@ Reference: [references/world.jpeg](references/world.jpeg).
 
 ## How a session goes
 
-1. **Cold open.** The camera starts zoomed in on Mary beside the sleigh. Her phone buzzes: "Santa added you to #incident-xmas-eve". Three messages follow: Santa is locked in, Pip panics, Snowall proudly reports the intruder contained. The camera zooms out to the play view and a pulsing WASD or joystick icon teaches movement. The player is playing within 30 seconds. There is no title menu and no tutorial screen; the nearest hangar is the tutorial.
+1. **Cold open.** The camera starts zoomed in on Mary beside the sleigh. Her phone buzzes: "Santa added you to #incident-xmas-eve". Three messages follow: Santa is locked in, Pip panics, Snowall proudly reports the intruder contained. The camera zooms out to the play view and a pulsing WASD or joystick icon teaches movement. The player is playing within 30 seconds of the start click. Updated 2026-12-01 (owner): every visit opens on a short CAPTCHA-style start card, Snowall's "I'm not Santa" check, because browsers let sound play only after a click; that click starts the music, and the cold open plays with it from its first frame (a returning player goes straight to play). There is still no tutorial screen; the nearest hangar is the tutorial (ADR 0021).
 2. **Finding hangars.** Eight hangars show a plaque with an exclamation mark above them from the start and can be done in any order. Small arrows at the screen edge point to unsolved hangars that are out of view. There is no minimap.
 3. **Entering.** When Mary comes close to a hangar door, an "Enter hangar" button appears. Click or tap it, or press Enter on desktop.
 4. **Puzzle.** The hangar opens as a static clay image of its interior with the puzzle on top. A close button returns Mary to the forest with her progress in that puzzle kept.

@@ -1,0 +1,40 @@
+{
+  "asset": "prop-route",
+  "task": "T-056",
+  "plan": "Meshy Pro",
+  "date": "2026-11-19",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (sharp)",
+      "input": "references/world.jpeg (2400x1792), route hangar roof prop (desk globe)",
+      "region": "114x156+1354+832 (x 1354-1468, y 832-988)",
+      "output": "prop-crop.png",
+      "processed_output": "input-512.png",
+      "note": "raw crop upscaled to 512x512 with lanczos and padded with white; sent straight to image-to-3d, no image-to-image step",
+      "approved_by_owner": true,
+      "consumed_credits": 0
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1f4a3-26d2-759a-9d35-3e8c749a4684",
+      "input": "input-512.png (local file)",
+      "flags": "--image-url input-512.png --model-type smart-topology --ai-model meshy-t2 --target-polycount 3000 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "prop-route.glb",
+      "preview": "preview-01a1f4a3-26d2-759a-9d35-3e8c749a4684.png",
+      "views": "views.png",
+      "face_count": 3248,
+      "face_limit": 5000,
+      "face_check": "pass",
+      "approved_by_owner": true,
+      "owner_note": "Approved 2026-11-19; the stand is to be tinted toward tan in the asset pipeline",
+      "consumed_credits": 15,
+      "consumed_credits_source": "task consumed_credits; matches balance difference (807 before, 792 after)"
+    }
+  ],
+  "total_consumed_credits": 15
+}

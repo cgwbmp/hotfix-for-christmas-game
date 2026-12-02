@@ -1,0 +1,52 @@
+{
+  "asset": "prop-navigation",
+  "task": "T-056",
+  "plan": "Meshy Pro",
+  "date": "2026-11-19",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (sharp)",
+      "input": "references/world.jpeg (2400x1792), navigation hangar roof prop (beacon tower)",
+      "region": "150x230+1925+880 (x 1925-2075, y 880-1110)",
+      "output": "prop-crop.png",
+      "note": "design decision: the owner chose a red lamp, as in the reference, on 2026-11-19 (not the gold star)",
+      "approved_by_owner": true,
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1f4c7-b9ab-74a7-a250-1182f8f1d27a",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "prop-crop.png (design) + hangar-shell/image_0.png (approved clay style anchor: material, light, background)",
+      "prompt": "A single handmade clay (plasticine) toy beacon tower, in exactly the same smooth matte clay material, subtle hand-pressed texture, soft studio light from the upper left and plain warm cream background as the second reference, with a gentle soft shadow. The first reference shows the design only. A short square lattice tower made of four thick dark red (#9e2420) clay legs leaning slightly inwards, joined by a few chunky diagonal cross braces as thick as the legs, standing on a flat square light grey clay base plate; on top a round red clay platform disc, and on the disc a fat rounded red clay lamp shaped like a flame or a teardrop, glowing softly. Chunky toy proportions: every leg and brace as thick as a finger, no thin wires, the tower about twice as tall as it is wide. Three-quarter view from above so the base, the legs and the lamp are all visible. Single object, whole and centred, nothing cropped. Only this one object: no hangar, no roof, no gold bands, no trees, no thin parts, no realism, no metal shine, no text, no logos, no busy background, no other objects.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12,
+      "consumed_credits_source": "task consumed_credits; matches balance difference (708 before, 696 after)"
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1f4ca-fa2b-7156-917c-6a3488d8b99f",
+      "parent_task_id": "01a1f4c7-b9ab-74a7-a250-1182f8f1d27a",
+      "flags": "--input-task-id 01a1f4c7-b9ab-74a7-a250-1182f8f1d27a --model-type smart-topology --ai-model meshy-t2 --target-polycount 4000 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "prop-navigation.glb",
+      "preview": "preview-01a1f4ca-fa2b-7156-917c-6a3488d8b99f.png",
+      "views": "views.png",
+      "face_count": 4386,
+      "face_limit": 5000,
+      "face_check": "pass",
+      "approved_by_owner": true,
+      "owner_note": "Approved 2026-11-19; the lamp gets a red emissive glow material in the game",
+      "consumed_credits": 15,
+      "consumed_credits_source": "task consumed_credits; matches balance difference (696 before, 681 after)"
+    }
+  ],
+  "total_consumed_credits": 27
+}

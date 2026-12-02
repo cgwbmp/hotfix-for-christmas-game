@@ -4,6 +4,7 @@ import { enterDoor } from '../game/enter';
 import { gameStore } from '../game/gameStore';
 import { useT } from '../i18n/useT';
 import { proximityStore } from '../world/proximity';
+import { EnterIcon } from './icons';
 
 /** "Enter hangar" appears at a door; click, tap or press Enter (T-013). */
 export function EnterButton() {
@@ -32,6 +33,7 @@ export function EnterButton() {
       data-testid="enter-button"
       onClick={() => enterDoor(target)}
     >
+      <EnterIcon />
       {t(target.kind === 'cabin' ? 'ui.enterOffice' : 'ui.enterHangar')}
     </button>
   );

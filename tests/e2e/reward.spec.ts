@@ -1,9 +1,17 @@
 import { expect, test } from './fixtures';
-import { enterStation, gameState, startExploring } from './helpers/game';
+import {
+  afterReady,
+  enterStation,
+  gameState,
+  startExploring,
+  watchAfterReady,
+} from './helpers/game';
 
 async function solveDemo(page: import('@playwright/test').Page) {
+  await watchAfterReady(page);
   await startExploring(page, { demo: true });
-  await page.mouse.click(5, 5); // unlock audio
+  // Straight in: every shader compiled behind the intro card (ADR 0027). A compile left for the
+  // first frame after the puzzle closes held the main thread for 3.4–4.6 s here (T-089).
   await enterStation(page, 'engine', { walk: false });
   for (let i = 0; i < 3; i++) await page.getByTestId('demo-press').click();
   await expect(page.getByTestId('puzzle-overlay')).toHaveCount(0, { timeout: 5000 });
@@ -25,6 +33,12 @@ test('reward: plaque check, happy reindeer, music layer +1, fragment on the phon
   await expect.poll(() => page.evaluate(() => window.__game!.world().hopped)).toContain('engine');
   expect(await page.evaluate(() => window.__game!.musicLayers())).toBe(1);
   await expect.poll(async () => (await gameState(page)).fragments).toContain('fragment.engine');
+  // The plaque's flip, the hop and the hangar's halo drew without compiling a shader.
+  const after = await afterReady(page);
+  console.info(
+    `reward: ${after.links} programs linked late, longest frame ${after.longestFrame} ms`,
+  );
+  expect(after.links).toBe(0);
 });
 
 test.describe('reduced motion', () => {

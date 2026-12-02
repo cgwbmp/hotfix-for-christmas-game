@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures';
-import { startExploring } from '../helpers/game';
+import { animationsDone, startExploring } from '../helpers/game';
 import { doors, joystickTo } from '../helpers/walk';
 
 test('touch: walk to a hangar with the joystick and tap "Enter hangar"', async ({ page }) => {
@@ -13,6 +13,10 @@ test('touch: walk to a hangar with the joystick and tap "Enter hangar"', async (
 
 test('touch: portrait shows the rotate prompt and pauses; landscape resumes', async ({ page }) => {
   await startExploring(page);
+  // The intro card's tap is the first tap, so Android Chrome went fullscreen (T-012; not iOS).
+  // Headless Chromium cannot resize a fullscreen window to emulate the turn
+  // (Browser.setWindowBounds), so leave it first.
+  await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
   const landscape = page.viewportSize()!;
   await page.setViewportSize({ width: landscape.height, height: landscape.width });
   await expect(page.getByTestId('rotate-prompt')).toBeVisible();
@@ -51,6 +55,8 @@ test('touch: two quick taps on a puzzle piece both count', async ({ page }) => {
   await expect(page.getByTestId('puzzle-overlay')).toBeVisible();
   const tile = page.getByTestId('tile-0');
   const before = Number(await tile.getAttribute('data-rotation'));
+  // The board settles in after the overlay opens (T-062); tap where the tile has come to rest.
+  await animationsDone(page);
   const box = (await tile.boundingBox())!;
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);

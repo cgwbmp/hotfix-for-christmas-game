@@ -1,0 +1,32 @@
+/* Clay sprites (T-059, src/ui/Clay.tsx): the sprite over its vector fallback. */
+.clay {
+  position: relative;
+  display: block;
+  /* `size` on <Clay> sets --clay-size; a puzzle's own rule can still override it. */
+  width: var(--clay-size, 100%);
+  height: var(--clay-size, 100%);
+  flex: none;
+  pointer-events: none;
+}
+
+.clay > img,
+.clay > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+
+/* The vector shows only if the sprite has not arrived within 250 ms. */
+.clay > svg,
+.clay-fallback {
+  animation: clay-fallback 0s 250ms both;
+}
+
+@keyframes clay-fallback {
+  from {
+    visibility: hidden;
+  }
+}

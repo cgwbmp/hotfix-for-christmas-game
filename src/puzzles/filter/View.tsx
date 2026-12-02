@@ -2,13 +2,14 @@ import { useId, useState } from 'react';
 import { playSfx } from '../../audio/sfx';
 import type { TextKey } from '../../i18n/translate';
 import { useT } from '../../i18n/useT';
+import { Clay } from '../../ui/Clay';
 import type { PuzzleViewProps } from '../types';
-import type { Bin, FilterAction, FilterState, Packet } from './logic';
+import { wrongCount, type Bin, type FilterAction, type FilterState, type Packet } from './logic';
 import { DECOR, STAGE } from './stage';
 import '../shared.css';
 import './filter.css';
 
-const SHAPE_PATH: Record<Packet['shape'], string> = {
+export const SHAPE_PATH: Record<Packet['shape'], string> = {
   square: 'M14 14h72v72H14z',
   circle: 'M50 12a38 38 0 1 0 0.01 0z',
   triangle: 'M50 10L90 86H10z',
@@ -36,7 +37,26 @@ function Icon({ icon }: { icon: Packet['icon'] }) {
   );
 }
 
+const SHAPE_SPRITES = {
+  square: 'filter/square',
+  circle: 'filter/circle',
+  triangle: 'filter/triangle',
+} as const;
+
+/**
+ * A packet (T-059): a white clay shape, with the MVP's colours, stripes, picture and outline
+ * multiplied over it as crisp vector, so the clay shading shows through every colour.
+ */
 export function PacketGlyph({ p, decor }: { p: Packet; decor: string }) {
+  return (
+    <span className="packet-glyph">
+      <Clay id={SHAPE_SPRITES[p.shape]} />
+      <PacketPaint p={p} decor={decor} />
+    </span>
+  );
+}
+
+function PacketPaint({ p, decor }: { p: Packet; decor: string }) {
   const id = useId();
   return (
     <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
@@ -69,7 +89,8 @@ export function PacketGlyph({ p, decor }: { p: Packet; decor: string }) {
   );
 }
 
-function BinIcon({ bin }: { bin: Bin }) {
+/** The MVP bin icons (heart, coal); also the source of their clay sprites. */
+export function BinSvg({ bin }: { bin: Bin }) {
   return bin === 'nice' ? (
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
       <path
@@ -89,6 +110,14 @@ function BinIcon({ bin }: { bin: Bin }) {
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+function BinIcon({ bin }: { bin: Bin }) {
+  return (
+    <Clay id={bin === 'nice' ? 'filter/nice' : 'filter/naughty'} size={24}>
+      <BinSvg bin={bin} />
+    </Clay>
   );
 }
 
@@ -112,7 +141,7 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<FilterState, F
   const putIn = (bin: Bin) => {
     if (selected === null || solved) return;
     dispatch({ type: 'place', item: selected, bin });
-    playSfx('place');
+    playSfx('bin');
     setSelected(null);
   };
 
@@ -138,7 +167,7 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<FilterState, F
           ) : null,
         )}
       </div>
-      <div className="filter-row yours" aria-label={t('puzzle.filter.yours')}>
+      <div className="filter-row yours" role="group" aria-label={t('puzzle.filter.yours')}>
         {STAGE.items.map((p, i) =>
           state.placed[i] === bin ? (
             <button
@@ -189,7 +218,10 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<FilterState, F
           className="hud-button"
           data-testid="filter-check"
           disabled={!allPlaced || solved}
-          onClick={() => dispatch({ type: 'check' })}
+          onClick={() => {
+            dispatch({ type: 'check' });
+            if (wrongCount(STAGE, state) > 0) playSfx('notYet');
+          }}
         >
           {t('puzzle.filter.check')}
         </button>

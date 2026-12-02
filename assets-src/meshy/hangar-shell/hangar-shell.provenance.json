@@ -1,0 +1,46 @@
+{
+  "asset": "hangar-shell",
+  "task": "T-051",
+  "plan": "Meshy Pro",
+  "date": "2026-11-18",
+  "licenceStatus": "pending T-008",
+  "stages": [
+    {
+      "stage": "crop",
+      "resource": "local (ImageMagick)",
+      "input": "references/world.jpeg (2400x1792), centre hangar",
+      "region": "292x314+1068+682 (x 1068-1360, y 682-996)",
+      "output": "hangar-crop.png",
+      "note": "whole shed, globe excluded; reindeer antler tips leak into the bottom-right corner",
+      "consumed_credits": 0
+    },
+    {
+      "stage": "reference image",
+      "resource": "image-to-image",
+      "task_id": "01a1ef8d-c0a2-7652-af2b-37bc43c22667",
+      "model": "gpt-image-2-5-flare",
+      "aspect_ratio": "1:1",
+      "input": "hangar-crop.png (design) + references/characters.jpeg (material and lighting anchor only)",
+      "prompt": "Handmade clay (plasticine) toy figure of a single hangar shed, exactly the design of the shed in the first image. Smooth matte clay, soft chunky rounded shapes, subtle hand-pressed texture, warm festive palette of red, cream and gold. A squat half-cylinder (Quonset) shed lying on its long side, matte festive red clay (#c8322b) with three raised gold (#d4a634) bands running over the curved roof, and a front arched face with a thick cream (#f1e3c4) arch band trimmed in gold around a closed red arched double door with a thick gold door frame. Thick parts only, all edges soft and rounded. The roof is completely empty: no propeller, no scroll, no dish, nothing on top. Single object, whole and centred, nothing cropped, three-quarter front view from slightly above, on a plain warm cream background, soft even studio light from the upper left, gentle soft shadow. Same clay material, colours and lighting as the characters in the second image, but do not include any character. No reindeer, no globe, no people, no snow base, no ground tile, no other objects, no realism, no glossy plastic, no metal shine, no thin parts, no text, no logos, no busy background.",
+      "output": "image_0.png",
+      "approved_by_owner": true,
+      "consumed_credits": 12
+    },
+    {
+      "stage": "model",
+      "resource": "image-to-3d",
+      "task_id": "01a1ef90-5d5f-7758-8e58-c2e0b03bb14a",
+      "parent_task_id": "01a1ef8d-c0a2-7652-af2b-37bc43c22667",
+      "flags": "--input-task-id 01a1ef8d-c0a2-7652-af2b-37bc43c22667 --model-type smart-topology --ai-model meshy-t2 --target-polycount 7500 --texture-model meshy-n1 --target-formats glb",
+      "geometry_model": "meshy-t2 (smart topology)",
+      "texture_model": "meshy-n1 (2K base colour, no PBR)",
+      "output": "hangar-shell.glb",
+      "preview": "preview-01a1ef90-5d5f-7758-8e58-c2e0b03bb14a.png",
+      "face_count": 8191,
+      "face_limit": 8000,
+      "face_check": "fail (191 over the owner limit; not remeshed, awaiting owner decision)",
+      "consumed_credits": 15
+    }
+  ],
+  "total_consumed_credits": 27
+}

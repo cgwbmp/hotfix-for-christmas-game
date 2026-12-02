@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { gameStore } from '../game/gameStore';
 import { useGame } from '../game/useGame';
 import { useT } from '../i18n/useT';
+import { useFocusTrap } from './useFocusTrap';
 
 /**
  * The finale's one action (T-030): a code-review card for Pip's fix that
@@ -11,6 +12,14 @@ export function ApproveScreen() {
   const t = useT();
   const open = useGame((s) => s.session.overlay?.kind === 'approve');
   const card = useRef<HTMLDivElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  // Tab stays on the card (and the phone and corner controls). Esc steps back out to the forest;
+  // the door opens the card again (T-080, owner to confirm: the card has no close button).
+  useFocusTrap(backdrop, open, {
+    onEscape: () => {
+      if (!gameStore.getState().session.phoneOpen) gameStore.getState().setOverlay(null);
+    },
+  });
   useEffect(() => {
     // The card, not the button: a held Enter must not approve on repeat.
     if (open) card.current?.focus();
@@ -23,6 +32,7 @@ export function ApproveScreen() {
   };
   return (
     <div
+      ref={backdrop}
       className="approve-backdrop"
       role="dialog"
       aria-modal="true"
@@ -47,17 +57,16 @@ export function ApproveScreen() {
         <p className="approve-sub">{t('approve.subtitle')}</p>
         <div className="diff">
           <div className="diff-file">{t('approve.file')}</div>
-          <div
-            className="diff-line del"
-            aria-label={`${t('approve.removed')}: ${t('approve.lineOld')}`}
-          >
-            <span aria-hidden="true">−</span> <code>{t('approve.lineOld')}</code>
+          {/* The −/+ marks are read as words (T-080): a plain div's aria-label is ignored. */}
+          <div className="diff-line del">
+            <span aria-hidden="true">−</span>
+            <span className="sr-only">{t('approve.removed')}: </span>{' '}
+            <code>{t('approve.lineOld')}</code>
           </div>
-          <div
-            className="diff-line add"
-            aria-label={`${t('approve.added')}: ${t('approve.lineNew')}`}
-          >
-            <span aria-hidden="true">+</span> <code>{t('approve.lineNew')}</code>
+          <div className="diff-line add">
+            <span aria-hidden="true">+</span>
+            <span className="sr-only">{t('approve.added')}: </span>{' '}
+            <code>{t('approve.lineNew')}</code>
           </div>
         </div>
         <div className="approve-foot">

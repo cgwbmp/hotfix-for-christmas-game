@@ -164,3 +164,70 @@ export function playNote(
     },
   };
 }
+
+/**
+ * One sound-effect voice, sfxr-style (T-071): `[wave, start s, pitch midi, slide semitones,
+ * attack s, hold s, decay s, lowpass Hz, amplitude]`. Waves: 0 sine, 1 triangle, 2 square,
+ * 3 saw, 4 noise (sample-and-hold at the pitch rate, so a lower pitch is a darker noise).
+ */
+export type SfxVoice = readonly [
+  wave: number,
+  start: number,
+  midi: number,
+  slide: number,
+  attack: number,
+  hold: number,
+  decay: number,
+  lowpass: number,
+  amp: number,
+];
+
+/** No effect is brighter than this: the cozy ceiling. */
+export const SFX_LOWPASS_MAX = 4500;
+
+/**
+ * Renders voices to samples in plain maths, so tests measure exactly what plays. The pitch
+ * slides over the voice's whole length; the decay falls to −60 dB; two one-pole lowpasses
+ * (12 dB/octave) soften every voice. Deterministic: the noise has a fixed seed.
+ */
+export function renderSfx(voices: readonly SfxVoice[], gain: number, rate: number): Float32Array {
+  const out = new Float32Array(
+    Math.ceil(rate * Math.max(...voices.map((v) => v[1] + v[4] + v[5] + v[6]))),
+  );
+  let seed = 7;
+  for (const [w, t, m, sl, a, h, d, lp, v] of voices) {
+    const k = 1 - Math.exp((-2 * Math.PI * Math.min(lp, SFX_LOWPASS_MAX)) / rate);
+    const len = a + h + d;
+    const i0 = Math.round(t * rate);
+    let p = 0;
+    let n = 0;
+    let y1 = 0;
+    let y2 = 0;
+    for (let i = 0; i < len * rate && i0 + i < out.length; i++) {
+      const s = i / rate;
+      p += midiToHz(m + (sl * s) / len) / rate;
+      if (p >= 1) {
+        p %= 1;
+        seed = (Math.imul(seed, 1103515245) + 12345) | 0;
+        n = seed / 2 ** 31;
+      }
+      const x =
+        w === 4
+          ? n
+          : w === 0
+            ? Math.sin(2 * Math.PI * p)
+            : w === 1
+              ? 1 - 4 * Math.abs(p - 0.5)
+              : w === 2
+                ? p < 0.5
+                  ? 1
+                  : -1
+                : 2 * p - 1;
+      const e = s < a ? s / a : s < a + h ? 1 : Math.exp((-6.9 * (s - a - h)) / d);
+      y1 += k * (x * e - y1);
+      y2 += k * (y1 - y2);
+      out[i0 + i]! += y2 * v * gain;
+    }
+  }
+  return out;
+}

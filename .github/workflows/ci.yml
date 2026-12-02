@@ -1,14 +1,18 @@
 name: CI
 
+# Quick checks on every push and pull request; the full e2e suite (26 min before the shader
+# warm-up, untimed since) on demand (owner, 2026-12-01, ADR 0027): Actions > CI > Run workflow.
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # Per event, so a push does not cancel a manual e2e run on the same branch.
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -34,8 +38,9 @@ jobs:
         run: pnpm check-assets
 
   e2e:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

@@ -1,6 +1,7 @@
 import { useGame } from '../game/useGame';
 import { LANGUAGES, type Language } from '../i18n/languages';
 import { useLanguage, useT } from '../i18n/useT';
+import { SpeakerIcon } from './icons';
 
 /** Top-right corner, always visible: language select and the mute button (spec: mute always available). */
 export function CornerControls() {
@@ -28,29 +29,12 @@ export function CornerControls() {
         type="button"
         className="hud-button mute-button"
         aria-pressed={muted}
-        aria-label={t(muted ? 'hud.unmute' : 'hud.mute')}
+        // One name; the pressed state says whether it is on (T-080: a toggle's name must not flip).
+        aria-label={t('hud.mute')}
         data-testid="mute-button"
         onClick={() => setMuted(!muted)}
       >
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
-          {muted ? (
-            <path
-              d="M16 9l5 6M21 9l-5 6"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          ) : (
-            <path
-              d="M16 8c2 2 2 6 0 8M18.5 5.5c3.5 3.5 3.5 9.5 0 13"
-              stroke="currentColor"
-              strokeWidth="2"
-              fill="none"
-              strokeLinecap="round"
-            />
-          )}
-        </svg>
+        <SpeakerIcon muted={muted} />
       </button>
     </div>
   );

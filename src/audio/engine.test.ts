@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AudioEngine } from './engine';
+import { TAKEOFF_SCORE } from './score';
 
 /** A minimal fake AudioContext that records the order of node creation and gain values. */
 function fakeContext(log: string[]) {
@@ -54,6 +55,7 @@ describe('audio engine', () => {
     expect(gains[0]!.gain.value).toBe(0);
     ctx.currentTime = 2;
     engine.playSfx('tap');
+    engine.playSfx('buzz');
     (engine as unknown as { scheduler: { tick(): void } }).scheduler.tick();
     expect(log.length).toBeGreaterThan(1);
     expect(log.every((l) => l === 'source while master=0')).toBe(true);
@@ -71,6 +73,22 @@ describe('audio engine', () => {
     engine.addLayer('route');
     engine.addLayer('route');
     expect(engine.layerCount()).toBe(3);
+    engine.dispose();
+  });
+
+  it('swells the takeoff-only parts in from silence, the forest layers at full', async () => {
+    const { ctx, gains } = fakeContext([]);
+    const engine = new AudioEngine(() => ctx as unknown as AudioContext, {
+      muted: false,
+      layers: [],
+    });
+    await engine.unlock();
+    const before = gains.length;
+    engine.playTakeoff(TAKEOFF_SCORE);
+    const tracks = gains.slice(before).map((g) => g.gain.value);
+    const extra = TAKEOFF_SCORE.tracks.filter((t) => t.id.startsWith('takeoff-')).length;
+    expect(tracks.filter((v) => v === 0.001)).toHaveLength(extra);
+    expect(tracks.filter((v) => v > 0.001)).toHaveLength(TAKEOFF_SCORE.tracks.length - extra);
     engine.dispose();
   });
 });

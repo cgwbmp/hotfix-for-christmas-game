@@ -2,23 +2,45 @@ import { useEffect, useRef } from 'react';
 import { playSfx } from '../../audio/sfx';
 import type { TextKey } from '../../i18n/translate';
 import { useT } from '../../i18n/useT';
+import { Clay } from '../../ui/Clay';
+import { usePuzzleKeys } from '../keyboard';
 import type { PuzzleViewProps } from '../types';
-import { SYMBOLS, type CodeAction, type CodeState } from './logic';
+import { SYMBOLS, apply, isSolved, type CodeAction, type CodeState } from './logic';
+import { STAGE } from './stage';
 import '../shared.css';
 import './comms.css';
 
 const COLORS = ['#f2c94c', '#2f6b3a', '#c8322b', '#9fd3f0', '#d9a0e0', '#f0e2b6'];
 
-/** Each symbol is a distinct shape; colour is extra. */
-export function SymbolGlyph({ s, size = 32 }: { s: number; size?: number }) {
+const SYMBOL_SPRITES = [
+  'comms/symbol-0',
+  'comms/symbol-1',
+  'comms/symbol-2',
+  'comms/symbol-3',
+  'comms/symbol-4',
+  'comms/symbol-5',
+] as const;
+
+/**
+ * The MVP symbol shapes. `full` is the MVP drawing; `fill` is the clay sprite's source (no ink
+ * outline, except the snowflake's arms, which are ink); `outline` is the ink alone, drawn crisp
+ * over the clay so the shapes stay sharp at 24 px.
+ */
+export function SymbolSvg({
+  s,
+  paint = 'full',
+}: {
+  s: number;
+  paint?: 'full' | 'fill' | 'outline';
+}) {
   const ink = {
-    stroke: '#1d1d1f',
+    stroke: paint === 'fill' ? 'none' : '#1d1d1f',
     strokeWidth: 5,
     strokeLinejoin: 'round' as const,
-    fill: COLORS[s],
+    fill: paint === 'outline' ? 'none' : COLORS[s],
   };
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
+    <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
       {s === 0 && <path d="M50 10l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z" {...ink} />}
       {s === 1 && <path d="M50 8l26 36H62l20 28H18l20-28H24zM44 72h12v18H44z" {...ink} />}
       {s === 2 && (
@@ -30,7 +52,7 @@ export function SymbolGlyph({ s, size = 32 }: { s: number; size?: number }) {
       {s === 3 && (
         <g stroke="#1d1d1f" strokeWidth="9" strokeLinecap="round">
           <path d="M50 10v80M15 30l70 40M85 30L15 70" />
-          <circle cx="50" cy="50" r="12" fill={COLORS[3]} strokeWidth="5" />
+          <circle cx="50" cy="50" r="12" {...ink} strokeWidth="5" />
         </g>
       )}
       {s === 4 && (
@@ -42,6 +64,18 @@ export function SymbolGlyph({ s, size = 32 }: { s: number; size?: number }) {
       )}
       {s === 5 && <path d="M62 10a40 40 0 1 0 28 66 32 32 0 1 1-28-66z" {...ink} />}
     </svg>
+  );
+}
+
+/** Each symbol is a distinct shape; colour is extra. Clay body, crisp vector outline (T-059). */
+export function SymbolGlyph({ s, size = 32 }: { s: number; size?: number }) {
+  return (
+    <span className="symbol-glyph" style={{ width: size, height: size }} aria-hidden="true">
+      <Clay id={SYMBOL_SPRITES[s]!}>
+        <SymbolSvg s={s} />
+      </Clay>
+      <SymbolSvg s={s} paint="outline" />
+    </span>
   );
 }
 
@@ -79,6 +113,17 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<CodeState, Cod
   const full = state.current.every((x) => x !== null);
   const name = (s: number) => t(`puzzle.comms.sym${s}` as TextKey);
 
+  // Backspace clears the last filled slot (T-080), as tapping that slot does.
+  usePuzzleKeys((e) => {
+    if (e.key !== 'Backspace') return false;
+    const slot = state.current.findLastIndex((s) => s !== null);
+    if (slot >= 0 && !solved) {
+      dispatch({ type: 'clear', slot });
+      playSfx('pickup');
+    }
+    return true;
+  });
+
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [state.history.length]);
@@ -106,9 +151,10 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<CodeState, Cod
           ))}
         </ol>
         <div className="comms-legend" aria-hidden="true">
-          <Pegs exact={1} near={0} /> {t('puzzle.comms.legendExact')}
-          <br />
-          <Pegs exact={0} near={1} /> {t('puzzle.comms.legendNear')}
+          <Pegs exact={1} near={0} />
+          <span>{t('puzzle.comms.legendExact')}</span>
+          <Pegs exact={0} near={1} />
+          <span>{t('puzzle.comms.legendNear')}</span>
         </div>
       </div>
       <div className="comms-right">
@@ -125,7 +171,10 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<CodeState, Cod
                   : t('puzzle.comms.slot', { n: i + 1, symbol: name(s) })
               }
               disabled={solved || s === null}
-              onClick={() => dispatch({ type: 'clear', slot: i })}
+              onClick={() => {
+                dispatch({ type: 'clear', slot: i });
+                playSfx('pickup');
+              }}
             >
               {s !== null && <SymbolGlyph s={s} size={34} />}
             </button>
@@ -154,7 +203,12 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<CodeState, Cod
           className="hud-button"
           data-testid="comms-send"
           disabled={!full || solved}
-          onClick={() => dispatch({ type: 'submit' })}
+          onClick={() => {
+            dispatch({ type: 'submit' });
+            playSfx('guess');
+            // The reply; a winning guess gets the solved chime instead.
+            if (!isSolved(STAGE, apply(STAGE, state, { type: 'submit' }))) playSfx('feedback');
+          }}
         >
           {t('puzzle.comms.send')}
         </button>

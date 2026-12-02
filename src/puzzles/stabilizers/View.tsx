@@ -1,14 +1,38 @@
 import { useEffect, useState } from 'react';
-import { playSfx, type SfxId } from '../../audio/sfx';
+import { BELLS, playSfx } from '../../audio/sfx';
 import type { TextKey } from '../../i18n/translate';
 import { useT } from '../../i18n/useT';
+import { Clay } from '../../ui/Clay';
+import { usePuzzleKeys } from '../keyboard';
 import type { PuzzleViewProps } from '../types';
 import { PADS, type SequenceAction, type SequenceState } from './logic';
 import { STAGE, STEP_MS } from './stage';
 import '../shared.css';
 import './stabilizers.css';
 
-const PAD_COLORS = ['#d4a634', '#c8322b', '#3f6fb0', '#2f6b3a'];
+export const PAD_COLORS = ['#d4a634', '#c8322b', '#3f6fb0', '#2f6b3a'];
+
+/** Clay pads (T-059), unlit and lit; the lit one fades in over the other (never a hard flash). */
+const PAD_SPRITES = [
+  ['stabilizers/pad-0', 'stabilizers/pad-0-lit'],
+  ['stabilizers/pad-1', 'stabilizers/pad-1-lit'],
+  ['stabilizers/pad-2', 'stabilizers/pad-2-lit'],
+  ['stabilizers/pad-3', 'stabilizers/pad-3-lit'],
+] as const;
+
+function ClayPad({ pad }: { pad: number }) {
+  const [unlit, lit] = PAD_SPRITES[pad]!;
+  return (
+    <>
+      <Clay id={unlit} className="pad-clay">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <PadIcon pad={pad} />
+        </svg>
+      </Clay>
+      <Clay id={lit} className="pad-clay pad-lit" />
+    </>
+  );
+}
 
 /** Pad icons: shape, position and pitch all differ, so colour is never needed. */
 export function PadIcon({ pad }: { pad: number }) {
@@ -62,7 +86,7 @@ function useLitPlayback(state: SequenceState, dispatch: (a: SequenceAction) => v
         setTimeout(
           () => {
             setLit(pad);
-            playSfx(`bell${pad}` as SfxId);
+            playSfx(BELLS[pad]!);
           },
           start + i * STEP_MS,
         ),
@@ -95,9 +119,17 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<SequenceState,
     setTimeout(() => setLit((l) => (l === pad ? null : l)), 220);
     const expected = STAGE.sequence[state.input.length];
     if (expected !== pad) setShake((n) => n + 1);
-    else playSfx(`bell${pad}` as SfxId);
+    else playSfx(BELLS[pad]!);
     dispatch({ type: 'press', pad });
   };
+
+  // Keys 1–4 press the pads clockwise from the top (T-080); arrows and Enter work too.
+  usePuzzleKeys((e) => {
+    const pad = ['1', '2', '3', '4'].indexOf(e.key);
+    if (pad < 0) return false;
+    if (!e.repeat) press(pad);
+    return true;
+  });
 
   return (
     <div
@@ -134,15 +166,15 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<SequenceState,
             aria-disabled={watching || solved}
             onClick={() => press(pad)}
           >
-            <svg viewBox="0 0 100 100" width="70%" height="70%" aria-hidden="true">
-              <PadIcon pad={pad} />
-            </svg>
+            <ClayPad pad={pad} />
           </button>
         ))}
       </div>
       <div className="seq-footer">
+        {/* role img (T-080): a plain div's label is ignored by screen readers. */}
         <div
           className="seq-rounds"
+          role="img"
           aria-label={t('puzzle.stabilizers.round', { n: round, total: rounds })}
         >
           {Array.from({ length: rounds }, (_, i) => (
@@ -173,9 +205,7 @@ export function MechanicLoop() {
           className={`seq-pad seq-loop-pad seq-loop-${pad}`}
           style={{ ['--pad' as string]: PAD_COLORS[pad === 0 ? 3 : 2] }}
         >
-          <svg viewBox="0 0 100 100" width="70%" height="70%">
-            <PadIcon pad={pad === 0 ? 3 : 2} />
-          </svg>
+          <ClayPad pad={pad === 0 ? 3 : 2} />
         </div>
       ))}
     </div>

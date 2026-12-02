@@ -25,13 +25,6 @@
   display: block;
 }
 
-.tile-button:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 1px;
-  position: relative;
-  z-index: 1;
-}
-
 .tile-button:disabled {
   cursor: default;
 }

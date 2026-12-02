@@ -14,3 +14,7 @@ Final EN text, and RU text proofread by the owner.
 ## Acceptance
 - [ ] Owner marks RU as proofread (date in `docs/text-style.md`).
 - [ ] No overflow/clipping in RU screenshots of every screen.
+
+## Added (2026-11-20)
+- Proofread the keys hint lines for all nine puzzles (`puzzle.keys.*` in `ru.json`, T-080, ADR 0019).
+- Proofread the intro card's Russian lines (`intro.*` in `ru.json`, T-091, ADR 0021).

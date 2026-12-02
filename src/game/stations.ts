@@ -16,8 +16,13 @@ export interface StationDef {
   systemKey: string;
   /** Only `navigation`: the name renders as a redaction until the station is solved. */
   redactedUntilSolved: boolean;
-  /** Centre of the hangar footprint. Hangar doors face +z. */
+  /** Centre of the hangar footprint. */
   position: Vec2;
+  /**
+   * The hangar's turn about +y, in radians (three.js): its door, at its own +z, faces
+   * (sin rot, cos rot) on the ground. Positive turns the door towards +x.
+   */
+  rot: number;
   puzzleId: StationId;
   /** Script message id of the log fragment delivered on solve. */
   fragmentMessageId: string;
@@ -30,7 +35,7 @@ const OTHER_EIGHT = STATION_IDS.filter((id) => id !== 'navigation');
 function def(
   id: StationId,
   reindeer: string,
-  position: Vec2,
+  { x, z, deg }: Vec2 & { deg: number },
   extra: Partial<Pick<StationDef, 'redactedUntilSolved' | 'requires'>> = {},
 ): StationDef {
   return {
@@ -38,24 +43,38 @@ function def(
     reindeerKey: `reindeer.${reindeer}`,
     systemKey: `station.${id}`,
     redactedUntilSolved: extra.redactedUntilSolved ?? false,
-    position,
+    position: { x, z },
+    rot: (deg * Math.PI) / 180,
     puzzleId: id,
     fragmentMessageId: `fragment.${id}`,
     requires: extra.requires ?? [],
   };
 }
 
-/** Positions follow references/world.jpeg (top row is −z). The world layout (T-010) reads these. */
+/**
+ * Positions and turns (`deg`, the door's turn towards +x) follow references/world.jpeg, top row
+ * at −z (layout from the reference, ADR 0020): the left column's doors turn right, the right
+ * column's left, the middle column's a little. The world layout (T-010) reads these. The order
+ * matters: it is the harness order, Nova last (src/world/cutscene.ts).
+ */
 export const STATIONS: readonly StationDef[] = [
-  def('stabilizers', 'dancer', { x: -8, z: -8 }),
-  def('gift-list', 'prancer', { x: 0, z: -10 }),
-  def('stealth', 'vixen', { x: 8, z: -8 }),
-  def('filter', 'cupid', { x: -13, z: 0 }),
-  def('route', 'comet', { x: 0, z: 0 }),
-  def('engine', 'dasher', { x: -14, z: 10 }),
-  def('weather', 'donner', { x: -5, z: 11 }),
-  def('comms', 'blitzen', { x: 4, z: 11 }),
-  def('navigation', 'nova', { x: 13, z: 9 }, { redactedUntilSolved: true, requires: OTHER_EIGHT }),
+  def('stabilizers', 'dancer', { x: -9.7, z: -9.2, deg: 35 }),
+  def('gift-list', 'prancer', { x: 1.2, z: -13.3, deg: -8 }),
+  def('stealth', 'vixen', { x: 10.4, z: -8.2, deg: -28 }),
+  def('filter', 'cupid', { x: -15, z: 0.1, deg: 38 }),
+  def('route', 'comet', { x: -0.8, z: -0.8, deg: 8 }),
+  def('engine', 'dasher', { x: -15.4, z: 9.4, deg: 35 }),
+  def('weather', 'donner', { x: -4.6, z: 11.5, deg: 14 }),
+  def('comms', 'blitzen', { x: 5.4, z: 11.5, deg: -14 }),
+  def(
+    'navigation',
+    'nova',
+    { x: 16.1, z: 7.8, deg: -35 },
+    {
+      redactedUntilSolved: true,
+      requires: OTHER_EIGHT,
+    },
+  ),
 ];
 
 const BY_ID = new Map(STATIONS.map((s) => [s.id, s]));

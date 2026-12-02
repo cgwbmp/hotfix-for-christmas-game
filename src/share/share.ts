@@ -1,5 +1,6 @@
 import type { Language } from '../i18n/languages';
 import { translate } from '../i18n/translate';
+import { FONT_STACK, loadFont } from '../ui/fonts';
 import { isTouchDevice } from '../ui/useIsTouch';
 import { renderForest, SHARE_H, SHARE_W } from './capture';
 
@@ -19,6 +20,10 @@ export function canonicalUrl(): string {
 }
 
 export async function sharePicture(language: Language): Promise<Blob | null> {
+  // Title banner in the current language, in the UI font (T-059).
+  const title = translate(language, 'app.title');
+  const line = translate(language, 'ending.title');
+  await Promise.all([loadFont(800, title), loadFont(700, line)]);
   const forest = renderForest();
   const canvas = document.createElement('canvas');
   canvas.width = SHARE_W;
@@ -30,9 +35,6 @@ export async function sharePicture(language: Language): Promise<Blob | null> {
     g.fillStyle = '#f7f4ee';
     g.fillRect(0, 0, SHARE_W, SHARE_H);
   }
-  // Title banner in the current language.
-  const title = translate(language, 'app.title');
-  const line = translate(language, 'ending.title');
   g.fillStyle = 'rgba(255, 250, 240, 0.92)';
   g.beginPath();
   g.roundRect(SHARE_W / 2 - 360, 24, 720, 118, 24);
@@ -42,10 +44,10 @@ export async function sharePicture(language: Language): Promise<Blob | null> {
   g.stroke();
   g.fillStyle = '#c8322b';
   g.textAlign = 'center';
-  g.font = '800 52px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  g.font = `800 52px ${FONT_STACK}`;
   g.fillText(title, SHARE_W / 2, 84);
   g.fillStyle = '#1d1d1f';
-  g.font = '600 30px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  g.font = `600 30px ${FONT_STACK}`;
   g.fillText(line, SHARE_W / 2, 124);
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
 }

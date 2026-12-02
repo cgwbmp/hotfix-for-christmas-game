@@ -1,0 +1,7 @@
+<!doctype html><html><body><script type="module">
+import { loadMary, makeSplit, makeRigidified } from './lib/mary.js';
+const g = await loadMary();
+const b = makeSplit(g); const bd = makeSplit(g, { cut: 'dominant' });
+window.__info = { planar: b.stats, dominant: { ...bd.stats, partsN: bd.parts.length }, partsPlanar: b.parts };
+window.__done = true;
+</script></body></html>

@@ -1,13 +1,18 @@
 import { useRef } from 'react';
 import { playSfx } from '../../audio/sfx';
 import { useT } from '../../i18n/useT';
+import { Clay, preloadSprites } from '../../ui/Clay';
+import { usePuzzleKeys } from '../keyboard';
 import type { PuzzleViewProps } from '../types';
 import { houseCount, neighbours, type RouteAction, type RouteState } from './logic';
 import { STAGE } from './stage';
 import '../shared.css';
 import './route.css';
 
-function House({ visited }: { visited: boolean }) {
+preloadSprites(['route/house-visited']);
+
+/** The MVP house, without its visited check; also the source of its clay sprites. */
+export function HouseSvg({ visited }: { visited: boolean }) {
   return (
     <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
       <path
@@ -26,21 +31,35 @@ function House({ visited }: { visited: boolean }) {
         stroke="#1d1d1f"
         strokeWidth="4"
       />
-      {visited && (
-        <path
-          d="M62 30l7 7 14-14"
-          fill="none"
-          stroke="#2f6b3a"
-          strokeWidth="8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      )}
     </svg>
   );
 }
 
-function Stable() {
+/** A clay house; a visited one also gets the check, a crisp vector mark that needs no colour. */
+function House({ visited }: { visited: boolean }) {
+  return (
+    <span className="route-piece">
+      <Clay id={visited ? 'route/house-visited' : 'route/house'}>
+        <HouseSvg visited={visited} />
+      </Clay>
+      {visited && (
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path
+            d="M62 30l7 7 14-14"
+            fill="none"
+            stroke="#2f6b3a"
+            strokeWidth="8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+/** The stable (the start); also the source of its clay sprite. */
+export function StableSvg() {
   return (
     <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
       <path
@@ -60,7 +79,16 @@ function Stable() {
   );
 }
 
-function Trees() {
+function Stable() {
+  return (
+    <Clay id="route/stable">
+      <StableSvg />
+    </Clay>
+  );
+}
+
+/** Trees blocking a cell; also the source of their clay sprite. */
+export function TreesSvg() {
   return (
     <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
       <path
@@ -81,6 +109,14 @@ function Trees() {
   );
 }
 
+function Trees() {
+  return (
+    <Clay id="route/trees">
+      <TreesSvg />
+    </Clay>
+  );
+}
+
 export function View({ state, dispatch, solved }: PuzzleViewProps<RouteState, RouteAction>) {
   const t = useT();
   const drawing = useRef(false);
@@ -90,12 +126,26 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<RouteState, Ro
   const step = (cell: number) => {
     if (solved) return;
     if (path.includes(cell)) {
-      if (cell !== end) dispatch({ type: 'rewind', cell });
+      if (cell !== end) {
+        dispatch({ type: 'rewind', cell });
+        playSfx('undo');
+      }
     } else if (neighbours(STAGE, end).includes(cell)) {
       dispatch({ type: 'extend', cell });
       playSfx('step', { variation: 0.3 });
     }
   };
+
+  // Backspace undoes one step (T-080), as dragging back onto the previous house does.
+  usePuzzleKeys((e) => {
+    if (e.key !== 'Backspace') return false;
+    const back = path[path.length - 2];
+    if (back !== undefined && !solved) {
+      dispatch({ type: 'rewind', cell: back });
+      playSfx('undo');
+    }
+    return true;
+  });
 
   const cellAt = (e: React.PointerEvent) => {
     const el = document
@@ -109,8 +159,10 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<RouteState, Ro
     const cell = cellAt(e);
     if (cell === null) return;
     // Dragging back onto the previous house undoes one step.
-    if (path.length > 1 && cell === path[path.length - 2]) dispatch({ type: 'rewind', cell });
-    else if (!path.includes(cell)) step(cell);
+    if (path.length > 1 && cell === path[path.length - 2]) {
+      dispatch({ type: 'rewind', cell });
+      playSfx('undo');
+    } else if (!path.includes(cell)) step(cell);
   };
 
   const center = (i: number) =>

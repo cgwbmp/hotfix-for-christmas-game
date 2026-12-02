@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { playSfx } from '../../audio/sfx';
 import type { TextKey } from '../../i18n/translate';
 import { useT } from '../../i18n/useT';
+import { Clay, preloadSprites, SvgClay } from '../../ui/Clay';
 import type { PuzzleViewProps } from '../types';
 import { BLOCKS, run, type Block, type Heading, type NavAction, type NavState } from './logic';
 import { CHIMNEYS, STAGE } from './stage';
@@ -26,14 +27,84 @@ export function BlockGlyph({ b, size = 28 }: { b: Block; size?: number }) {
   );
 }
 
-function Sleigh({ heading }: { heading: Heading }) {
+/** Clay sleighs, one per heading so the light stays upper left (T-059). */
+const SLEIGH_SPRITES = [
+  'navigation/sleigh-0',
+  'navigation/sleigh-1',
+  'navigation/sleigh-2',
+  'navigation/sleigh-3',
+] as const;
+
+preloadSprites(SLEIGH_SPRITES);
+
+/** A command block (T-059): a clay brick under the MVP's crisp vector arrow. */
+function ClayBlock({ b, size }: { b: Block; size?: number }) {
+  return (
+    <span className="nav-brick">
+      <Clay id="navigation/block" />
+      <BlockGlyph b={b} size={size} />
+    </span>
+  );
+}
+
+/** A chimney; also the source of its clay sprite. */
+export function ChimneySvg() {
+  return (
+    <g>
+      <rect x="28" y="22" width="44" height="66" fill="#c8322b" stroke="#1d1d1f" strokeWidth="6" />
+      <path d="M28 44h44M28 66h44M50 22v22M40 44v22M60 66v22" stroke="#1d1d1f" strokeWidth="4" />
+    </g>
+  );
+}
+
+/** A cloud; also the source of its clay sprite. */
+export function CloudSvg() {
+  return (
+    <path
+      d="M22 70a16 16 0 0 1 4-31 20 20 0 0 1 38-6 16 16 0 0 1 14 37z"
+      fill="#fffaf0"
+      stroke="#1d1d1f"
+      strokeWidth="6"
+      strokeLinejoin="round"
+    />
+  );
+}
+
+/** The goal star; also the source of its clay sprite. */
+export function GoalSvg() {
+  return (
+    <path
+      d="M50 12l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z"
+      fill="#f2c94c"
+      stroke="#1d1d1f"
+      strokeWidth="6"
+      strokeLinejoin="round"
+    />
+  );
+}
+
+function ClaySleigh({ heading }: { heading: Heading }) {
+  return (
+    <SvgClay id={SLEIGH_SPRITES[heading]}>
+      <Sleigh heading={heading} />
+    </SvgClay>
+  );
+}
+
+/** The MVP sleigh; also the source of its clay sprites (`sprite` turns it in SVG, not CSS). */
+export function Sleigh({ heading, sprite = false }: { heading: Heading; sprite?: boolean }) {
   return (
     <g
-      style={{
-        transform: `rotate(${heading * 90}deg)`,
-        transformOrigin: '50px 50px',
-        transformBox: 'view-box',
-      }}
+      transform={sprite ? `rotate(${heading * 90} 50 50)` : undefined}
+      style={
+        sprite
+          ? undefined
+          : {
+              transform: `rotate(${heading * 90}deg)`,
+              transformOrigin: '50px 50px',
+              transformBox: 'view-box',
+            }
+      }
     >
       <path
         d="M50 14L74 78H26z"
@@ -55,6 +126,7 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<NavState, NavA
   const [speed, setSpeed] = useState<1 | 2>(1);
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const program = useRef<HTMLOListElement>(null);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const preview = run(STAGE, state.program);
@@ -71,13 +143,14 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<NavState, NavA
     if (locked) return;
     const r = preview;
     setAnim({ i: 0 });
+    playSfx('run');
     const ms = STEP_MS / speed;
     r.steps.forEach((_, k) => {
       timers.current.push(
         setTimeout(
           () => {
             setAnim({ i: k + 1 });
-            playSfx('step', { variation: 0.2 });
+            playSfx('glide', { variation: 0.2 });
           },
           ms * (k + 1),
         ),
@@ -87,7 +160,8 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<NavState, NavA
       setTimeout(
         () => {
           setAnim(null);
-          if (r.outcome === 'crash') playSfx('bonk');
+          if (r.outcome === 'crash') playSfx('crash');
+          else if (r.outcome === 'short') playSfx('notYet');
           dispatch({ type: 'run' });
         },
         ms * (r.steps.length + 1) + 150,
@@ -95,11 +169,35 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<NavState, NavA
     );
   };
 
+  /**
+   * Keyboard on a step (T-080): Enter, Space, Delete or Backspace clears it, as a tap does;
+   * Shift with an arrow moves its block one step earlier or later, as a drag does, and the cursor
+   * follows the block.
+   */
+  const slotKeys = (e: React.KeyboardEvent, i: number) => {
+    const b = state.program[i];
+    if (!b || locked) return;
+    if (['Enter', ' ', 'Delete', 'Backspace'].includes(e.key)) {
+      e.preventDefault();
+      dispatch({ type: 'clear', slot: i });
+      playSfx('pickup');
+      return;
+    }
+    const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+    if (!e.shiftKey || step === undefined) return;
+    e.preventDefault();
+    const to = i + step;
+    if (to < 0 || to >= state.program.length) return;
+    dispatch({ type: 'move', from: i, to });
+    playSfx('block');
+    program.current?.querySelector<HTMLElement>(`[data-nav-slot="${to}"]`)?.focus();
+  };
+
   const addBlock = (b: Block) => {
     const slot = state.program.indexOf(null);
     if (slot < 0 || locked) return;
     dispatch({ type: 'set', slot, block: b });
-    playSfx('place');
+    playSfx('block');
   };
 
   return (
@@ -132,44 +230,23 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<NavState, NavA
             />
           );
         })}
-        {STAGE.obstacles.map((o) =>
-          CHIMNEYS.has(`${o.r},${o.c}`) ? (
-            <g key={`${o.r},${o.c}`} transform={`translate(${o.c * 100} ${o.r * 100})`}>
-              <rect
-                x="28"
-                y="22"
-                width="44"
-                height="66"
-                fill="#c8322b"
-                stroke="#1d1d1f"
-                strokeWidth="6"
-              />
-              <path
-                d="M28 44h44M28 66h44M50 22v22M40 44v22M60 66v22"
-                stroke="#1d1d1f"
-                strokeWidth="4"
-              />
-            </g>
-          ) : (
-            <g key={`${o.r},${o.c}`} transform={`translate(${o.c * 100} ${o.r * 100})`}>
-              <path
-                d="M22 70a16 16 0 0 1 4-31 20 20 0 0 1 38-6 16 16 0 0 1 14 37z"
-                fill="#fffaf0"
-                stroke="#1d1d1f"
-                strokeWidth="6"
-                strokeLinejoin="round"
-              />
-            </g>
-          ),
-        )}
+        {STAGE.obstacles.map((o) => (
+          <g key={`${o.r},${o.c}`} transform={`translate(${o.c * 100} ${o.r * 100})`}>
+            {CHIMNEYS.has(`${o.r},${o.c}`) ? (
+              <SvgClay id="navigation/chimney">
+                <ChimneySvg />
+              </SvgClay>
+            ) : (
+              <SvgClay id="navigation/cloud">
+                <CloudSvg />
+              </SvgClay>
+            )}
+          </g>
+        ))}
         <g transform={`translate(${STAGE.goal.c * 100} ${STAGE.goal.r * 100})`}>
-          <path
-            d="M50 12l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z"
-            fill="#f2c94c"
-            stroke="#1d1d1f"
-            strokeWidth="6"
-            strokeLinejoin="round"
-          />
+          <SvgClay id="navigation/star">
+            <GoalSvg />
+          </SvgClay>
         </g>
         {shownRun && (
           <polyline
@@ -184,7 +261,7 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<NavState, NavA
           />
         )}
         <g transform={`translate(${sleigh.c * 100} ${sleigh.r * 100})`}>
-          <Sleigh heading={sleigh.heading} />
+          <ClaySleigh heading={sleigh.heading} />
           {failSlot !== null && state.lastRun?.outcome === 'crash' && (
             <g>
               <circle cx="84" cy="16" r="14" fill="#c8322b" stroke="#1d1d1f" strokeWidth="4" />
@@ -194,7 +271,12 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<NavState, NavA
         </g>
       </svg>
       <div className="nav-side">
-        <ol className="nav-program" aria-label={t('puzzle.nav.program')} data-testid="nav-program">
+        <ol
+          ref={program}
+          className="nav-program"
+          aria-label={t('puzzle.nav.program')}
+          data-testid="nav-program"
+        >
           {state.program.map((b, i) => (
             <li key={i}>
               <button
@@ -223,16 +305,12 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<NavState, NavA
                   setDragFrom(null);
                   if (to !== i) dispatch({ type: 'move', from: i, to });
                   else dispatch({ type: 'clear', slot: i });
+                  playSfx(to !== i ? 'block' : 'pickup');
                 }}
-                onKeyDown={(e) => {
-                  if ((e.key === 'Enter' || e.key === ' ') && b) {
-                    e.preventDefault();
-                    dispatch({ type: 'clear', slot: i });
-                  }
-                }}
+                onKeyDown={(e) => slotKeys(e, i)}
               >
                 <span className="nav-slot-n">{i + 1}</span>
-                {b && <BlockGlyph b={b} />}
+                {b && <ClayBlock b={b} />}
               </button>
             </li>
           ))}
@@ -248,7 +326,7 @@ export function View({ state, dispatch, solved }: PuzzleViewProps<NavState, NavA
               disabled={locked}
               onClick={() => addBlock(b)}
             >
-              <BlockGlyph b={b} size={30} />
+              <ClayBlock b={b} size={30} />
             </button>
           ))}
         </div>
@@ -299,10 +377,10 @@ export function MechanicLoop() {
     <div className="nav-loop" aria-hidden="true">
       <div className="nav-loop-prog">
         <span className="nav-slot">
-          <BlockGlyph b="F" />
+          <ClayBlock b="F" />
         </span>
         <span className="nav-slot nav-loop-second">
-          <BlockGlyph b="L" />
+          <ClayBlock b="L" />
         </span>
       </div>
       <svg viewBox="0 0 200 200" width="110" height="110">
@@ -317,7 +395,13 @@ export function MechanicLoop() {
           strokeWidth="3"
         />
         <g className="nav-loop-sleigh">
-          <Sleigh heading={0} />
+          {/* The turn swaps in the west-facing sprite rather than rotating a lit one. */}
+          <g className="nav-loop-north">
+            <ClaySleigh heading={0} />
+          </g>
+          <g className="nav-loop-west">
+            <ClaySleigh heading={3} />
+          </g>
         </g>
       </svg>
     </div>

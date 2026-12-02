@@ -12,3 +12,4 @@ The first 30 seconds and the last 15 seconds feel crafted.
 
 ## Acceptance
 - [ ] Cold open still ≤ 30 s to movement; takeoff 15 s ± 1 s; both within frame budget on reference phones.
+  - T-060 (2026-11-20): cold open 12.8–14.9 s from navigation to walking (headless Chromium, SwiftShader, dev server, including 2.8–4.1 s of loading; by design 9.8–11.9 s from the start of the chat, unit-tested under 15 s); takeoff 14.999–15.047 s from approve to `ended`. Desktop frame budget met on SwiftShader at 1280 × 720: at most 73 draw calls and 528k triangles in the cutscenes, 644k at the worst play spot (ADR 0016). **Unconfirmed on phones** (T-061).

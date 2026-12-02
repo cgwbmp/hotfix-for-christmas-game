@@ -11,6 +11,7 @@ Three rigged, animated, clay-style humanoids within budget.
 - Animation style per SPEC: pose-to-pose, stepped at 8–12 FPS, stiff weight transfer, toy-like inertia (a small overshoot pose when stopping, no smooth easing). Faces are painted and never animate.
 - Source of the poses is whatever won in T-051: Meshy library actions resampled to stepped keys, or key poses written by hand as data (`src/world/poses/*.ts`). Generated motion only where needed (propose extra paid stages before running them).
 - Run through T-052; integrate replacing placeholders. Clip changes cut abruptly (no crossfade), as the style asks.
+- Cap the open rig cuts in `tools/assets/rig.ts` (armpit and shoulder gaps from T-052, visible on Mary in walk poses). Mary is approved as is and is not regenerated; this task makes Santa and Pip.
 
 ## Acceptance
 - [ ] Each within triangle/texture budget; readable silhouettes from the play camera on a phone screen.
