@@ -14,6 +14,8 @@ import { PuzzleKeysContext, useBoardCursor } from './keyboard';
 import { loadPuzzle } from './registry';
 import type { ErasedPuzzle } from './types';
 import './puzzle.css';
+// Eager, so the shared board rules load before every lazy puzzle's overrides of them.
+import './shared.css';
 
 /** Playtest stats (T-034) exist only in playtest builds; elsewhere this is dead code. */
 const PLAYTEST = import.meta.env.VITE_PLAYTEST === '1';
